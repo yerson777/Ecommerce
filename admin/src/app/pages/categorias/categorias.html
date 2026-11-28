@@ -79,10 +79,12 @@
                   }
                 </td>
                 <td data-label="Nombre">
+                  <div class="cell-stack">
                   <strong>{{ categoria.nombre }}</strong>
                   @if (categoria.parent?.nombre) {
                     <div class="muted small">en {{ categoria.parent?.nombre }}</div>
                   }
+                  </div>
                 </td>
                 <td class="mono" data-label="Slug">{{ categoria.slug }}</td>
                 <td data-label="Prendas">{{ categoria.productos_count ?? 0 }}</td>
