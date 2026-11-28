@@ -1,5 +1,11 @@
 <div class="empty">
-  <div class="empty-icon">{{ icon() }}</div>
+  <div class="empty-icon">
+    @if (esNombreIcono()) {
+      <app-icon [name]="icon()" [size]="28" />
+    } @else {
+      {{ icon() }}
+    }
+  </div>
   <h3 class="empty-title">{{ title() }}</h3>
   @if (message()) {
     <p class="empty-message">{{ message() }}</p>

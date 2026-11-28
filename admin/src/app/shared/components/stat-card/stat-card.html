@@ -1,7 +1,13 @@
 <div class="stat">
   <div class="stat-header">
     @if (icon()) {
-      <span class="stat-icon" [class]="'stat-icon--' + tone()">{{ icon() }}</span>
+      <span class="stat-icon" [class]="'stat-icon--' + tone()">
+        @if (esNombreIcono()) {
+          <app-icon [name]="icon()" [size]="20" />
+        } @else {
+          {{ icon() }}
+        }
+      </span>
     }
     <span class="stat-label">{{ label() }}</span>
   </div>
