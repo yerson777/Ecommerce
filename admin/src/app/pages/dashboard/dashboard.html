@@ -213,10 +213,12 @@
                 @for (prenda of d.prendas_sin_venta; track prenda.id) {
                   <tr>
                     <td data-label="Prenda">
+                      <div class="cell-stack">
                       {{ prenda.nombre }}
                       @if (!prenda.publicado) {
                         <app-badge tone="neutral">No publicada</app-badge>
                       }
+                      </div>
                     </td>
                     <td class="muted" data-label="Categoría">{{ prenda.categoria }}</td>
                     <td class="muted" data-label="Talla">{{ prenda.talla }}</td>
@@ -263,8 +265,10 @@
                 @for (reserva of d.reservas_por_vencer; track reserva.id) {
                   <tr>
                     <td data-label="Prenda">
+                      <div class="cell-stack">
                       {{ reserva.producto }}
                       <div class="muted small">{{ reserva.categoria }}</div>
+                      </div>
                     </td>
                     <td data-label="Cliente">{{ reserva.cliente }}</td>
                     <td class="mono" data-label="Vence">{{ formatearFecha(reserva.vence_en) }}</td>
