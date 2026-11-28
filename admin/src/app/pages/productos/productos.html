@@ -161,10 +161,12 @@
                   </td>
                   <td class="mono" data-label="Código">{{ producto.codigo }}</td>
                   <td data-label="Nombre">
+                    <div class="cell-stack">
                     <strong>{{ producto.nombre }}</strong>
                     @if (producto.color) {
                       <div class="muted small">{{ producto.color }}</div>
                     }
+                    </div>
                   </td>
                   <td data-label="Categoría">{{ producto.categoria?.nombre ?? '—' }}</td>
                   <td data-label="Talla">{{ producto.talla?.nombre ?? '—' }}</td>
@@ -173,10 +175,12 @@
                   <td data-label="Precio">{{ moneda(producto.precio) }}</td>
                   <td data-label="Días">{{ producto.dias_en_inventario ?? '—' }}</td>
                   <td data-label="Estado">
+                    <div class="cell-stack">
                     <app-badge [tone]="tonoEstado(producto.estado)">{{ etiquetaEstado(producto.estado) }}</app-badge>
                     @if (!producto.publicado) {
                       <app-badge tone="neutral">Oculta</app-badge>
                     }
+                    </div>
                   </td>
                   <td data-label="Publicado">
                     <label
