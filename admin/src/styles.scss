@@ -99,6 +99,12 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* Acciones/filtros: transparentes en escritorio; cada pantalla define su layout mobile/tablet */
+.page-actions,
+.filters-actions {
+  display: contents;
+}
+
 .page-title {
   font-size: 1.4rem;
 }

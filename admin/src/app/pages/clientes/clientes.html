@@ -24,9 +24,11 @@
       <button type="button" class="btn btn-ghost" (click)="onBuscar()">Buscar</button>
       <button type="button" class="btn btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
       <span class="toolbar-space"></span>
-      <button type="button" class="btn btn-outline" (click)="abrirDuplicados()">Duplicados</button>
-      <button type="button" class="btn btn-outline" (click)="exportar()">Exportar</button>
-      <button type="button" class="btn btn-primary" (click)="nuevoCliente()">Nuevo cliente</button>
+      <div class="page-actions">
+        <button type="button" class="btn btn-outline" (click)="abrirDuplicados()">Duplicados</button>
+        <button type="button" class="btn btn-outline" (click)="exportar()">Exportar</button>
+        <button type="button" class="btn btn-primary" (click)="nuevoCliente()">Nuevo cliente</button>
+      </div>
     </div>
 
     <div class="filtros-chips">
