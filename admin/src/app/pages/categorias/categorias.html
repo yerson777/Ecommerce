@@ -48,7 +48,7 @@
     }
 
     @if (!cargando() && categorias().length === 0) {
-      <app-empty-state icon="🗂" title="Sin categorías" message="No hay categorías que coincidan con la búsqueda.">
+      <app-empty-state icon="folder" title="Sin categorías" message="No hay categorías que coincidan con la búsqueda.">
         <button type="button" class="btn btn-primary btn-sm" (click)="abrirCrear()">Crear categoría</button>
       </app-empty-state>
     }

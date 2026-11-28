@@ -72,7 +72,7 @@
     @if (resultados(); as page) {
       @if (page.data.length === 0) {
         <app-empty-state
-          icon="💳"
+          icon="wallet"
           title="Sin pagos"
           message="No hay pagos que coincidan con los filtros."
         >
@@ -175,7 +175,7 @@
       @if (cargandoPorCobrar()) {
         <div class="center"><app-spinner [size]="24" /></div>
       } @else if (porCobrar().length === 0) {
-        <app-empty-state icon="✅" title="Sin pedidos por cobrar" message="No hay pedidos con saldo pendiente." />
+        <app-empty-state icon="wallet" title="Sin pedidos por cobrar" message="No hay pedidos con saldo pendiente." />
       } @else {
         <div class="table-wrap">
           <table class="table">

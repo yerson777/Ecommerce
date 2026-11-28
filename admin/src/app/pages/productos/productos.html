@@ -127,7 +127,7 @@
 
     @if (resultados(); as page) {
       @if (page.data.length === 0) {
-        <app-empty-state icon="🧵" title="Sin productos" message="No hay productos que coincidan con los filtros.">
+        <app-empty-state icon="boxes" title="Sin productos" message="No hay productos que coincidan con los filtros.">
           <button type="button" class="btn btn-primary btn-sm" (click)="nuevoProducto()">Crear producto</button>
         </app-empty-state>
       } @else {

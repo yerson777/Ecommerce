@@ -110,7 +110,7 @@
           <app-spinner [size]="24" />
         </div>
       } @else if (serieDiaria().length === 0) {
-        <app-empty-state icon="📈" title="Sin ventas en el período" message="No hay ventas registradas en estas fechas." />
+        <app-empty-state icon="chart" title="Sin ventas en el período" message="No hay ventas registradas en estas fechas." />
       } @else {
         <app-chart-bars [datos]="serieDiaria()" formatoValor="monto" [altura]="200" />
       }
@@ -176,7 +176,7 @@
         </div>
       } @else {
         <app-empty-state
-          icon="✅"
+          icon="check-circle"
           title="Nada pendiente"
           message="No hay pedidos por atender en este momento."
         />
@@ -231,7 +231,7 @@
           </div>
         } @else {
           <app-empty-state
-            icon="🧵"
+            icon="sparkles"
             title="Inventario fresco"
             message="Ninguna prenda lleva más de 30 días sin vender."
           />
@@ -286,7 +286,7 @@
           </div>
         } @else {
           <app-empty-state
-            icon="🔓"
+            icon="bookmark"
             title="Sin reservas activas"
             message="No hay prendas reservadas esperando confirmación."
           />
@@ -338,7 +338,7 @@
           </table>
         </div>
       } @else {
-        <app-empty-state icon="📉" title="Sin ventas" message="Todavía no hay prendas vendidas para calcular ganancia." />
+        <app-empty-state icon="chart" title="Sin ventas" message="Todavía no hay prendas vendidas para calcular ganancia." />
       }
     </section>
 
@@ -349,7 +349,7 @@
         @if (chartCategorias().length > 0) {
           <app-chart-donut [datos]="chartCategorias()" [size]="180" />
         } @else {
-          <app-empty-state icon="🗂" title="Sin datos" message="Aún no hay ventas por categoría." />
+          <app-empty-state icon="chart" title="Sin datos" message="Aún no hay ventas por categoría." />
         }
       </section>
 
@@ -358,7 +358,7 @@
         @if (chartTallas().length > 0) {
           <app-chart-donut [datos]="chartTallas()" [size]="180" />
         } @else {
-          <app-empty-state icon="📏" title="Sin datos" message="Aún no hay ventas por talla." />
+          <app-empty-state icon="chart" title="Sin datos" message="Aún no hay ventas por talla." />
         }
       </section>
     </div>
@@ -430,7 +430,7 @@
           </div>
         } @else {
           <app-empty-state
-            icon="📦"
+            icon="chart"
             title="Sin ventas todavía"
             message="Las ventas recientes aparecerán aquí."
           />
@@ -491,7 +491,7 @@
           </table>
         </div>
       } @else {
-        <app-empty-state icon="🧵" title="Sin productos" message="Crea tu primer producto para empezar." />
+        <app-empty-state icon="boxes" title="Sin productos" message="Crea tu primer producto para empezar." />
       }
     </section>
   }

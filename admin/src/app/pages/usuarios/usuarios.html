@@ -1,4 +1,4 @@
-﻿<div class="page">
+<div class="page">
   <div class="page-header">
     <div>
       <h1 class="page-title">Usuarios</h1>
@@ -50,7 +50,7 @@
     @if (resultados(); as page) {
       @if (page.data.length === 0) {
         <app-empty-state
-          icon="◈"
+          icon="x-circle"
           title="Sin resultados"
           message="No se encontraron usuarios con los filtros aplicados."
         >

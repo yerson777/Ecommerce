@@ -29,9 +29,9 @@
         </div>
       </header>
       <div class="stats-grid">
-        <app-stat-card label="Ingresos del per&iacute;odo" [value]="moneda(sp.ingresos)" icon="+" tone="success" />
-        <app-stat-card label="Egresos del per&iacute;odo" [value]="moneda(sp.egresos)" icon="-" tone="danger" />
-        <app-stat-card label="Saldo del per&iacute;odo" [value]="moneda(sp.saldo)" icon="=" tone="primary" />
+        <app-stat-card label="Ingresos del per&iacute;odo" [value]="moneda(sp.ingresos)" icon="arrow-up" tone="success" />
+        <app-stat-card label="Egresos del per&iacute;odo" [value]="moneda(sp.egresos)" icon="arrow-down" tone="danger" />
+        <app-stat-card label="Saldo del per&iacute;odo" [value]="moneda(sp.saldo)" icon="wallet" tone="primary" />
       </div>
     </section>
   }
@@ -52,7 +52,7 @@
     </header>
 
     @if (resumenMetodo().length === 0) {
-      <app-empty-state icon="$" title="Sin cobros" message="No hay pagos completados en este per&iacute;odo." />
+      <app-empty-state icon="wallet" title="Sin cobros" message="No hay pagos completados en este per&iacute;odo." />
     } @else {
       <div class="table-wrap">
         <table class="table">
@@ -102,7 +102,7 @@
 
     @if (flujo(); as f) {
       @if (f.dias.length === 0) {
-        <app-empty-state icon="📈" title="Sin movimientos" message="No hay movimientos en este período." />
+        <app-empty-state icon="package" title="Sin movimientos" message="No hay movimientos en este período." />
       } @else {
         <div class="flujo-saldo">
           <span class="muted small">Saldo acumulado al final del período</span>
@@ -136,9 +136,9 @@
 
     @if (cierre(); as c) {
       <div class="stats-grid">
-        <app-stat-card label="Ingresos del d&iacute;a" [value]="moneda(c.ingresos)" icon="+" tone="success" />
-        <app-stat-card label="Egresos del d&iacute;a" [value]="moneda(c.egresos)" icon="-" tone="danger" />
-        <app-stat-card label="Efectivo esperado" [value]="moneda(c.esperado)" icon="=" tone="primary" />
+        <app-stat-card label="Ingresos del d&iacute;a" [value]="moneda(c.ingresos)" icon="arrow-up" tone="success" />
+        <app-stat-card label="Egresos del d&iacute;a" [value]="moneda(c.egresos)" icon="arrow-down" tone="danger" />
+        <app-stat-card label="Efectivo esperado" [value]="moneda(c.esperado)" icon="wallet" tone="primary" />
       </div>
     }
   </section>
@@ -191,7 +191,7 @@
     @if (resultados(); as page) {
       @if (page.data.length === 0) {
         <app-empty-state
-          icon="💰"
+          icon="package"
           title="Sin movimientos"
           message="No hay movimientos de caja que coincidan con los filtros."
         >

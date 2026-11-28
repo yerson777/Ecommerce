@@ -58,7 +58,7 @@
       </div>
     } @else if (!resultados()) {
       <app-empty-state
-        icon="🏷️"
+        icon="ticket"
         title="Sin cupones"
         message="No hay cupones registrados todavía."
       >
@@ -66,7 +66,7 @@
       </app-empty-state>
     } @else if (resultados()!.data.length === 0) {
       <app-empty-state
-        icon="🔍"
+        icon="x-circle"
         title="Sin resultados"
         message="Ningún cupón coincide con los filtros."
       />

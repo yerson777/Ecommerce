@@ -32,7 +32,7 @@
       @if ((ventasPeriodo()?.datos?.length ?? 0) > 0) {
         <app-chart-bars [datos]="chartVentas()" formatoValor="monto" [altura]="190" />
       } @else {
-        <app-empty-state icon="📉" title="Sin ventas" message="No hay ventas registradas en el período seleccionado." />
+        <app-empty-state icon="chart" title="Sin ventas" message="No hay ventas registradas en el período seleccionado." />
       }
     </section>
 
@@ -93,7 +93,7 @@
         </div>
       } @else {
         <app-empty-state
-          icon="↔"
+          icon="replace"
           title="Sin comparación"
           message="Selecciona un período con fechas para compararlo con el período inmediatamente anterior."
         />
@@ -141,7 +141,7 @@
         }
       } @else {
         <app-empty-state
-          icon="⏱"
+          icon="chart"
           title="Sin datos"
           message="No hay prendas vendidas con fecha de ingreso en este período."
         />
@@ -218,7 +218,7 @@
         }
       } @else {
         <app-empty-state
-          icon="🏭"
+          icon="chart"
           title="Sin datos por origen"
           message="Aún no hay ventas con costo congelado asociadas a proveedores de fardo coreano o americano."
         />
@@ -263,7 +263,7 @@
         </div>
       } @else {
         <app-empty-state
-          icon="🧵"
+          icon="boxes"
           title="Sin prendas vendidas"
           message="No hay ventas de prendas en este período."
         />
@@ -276,7 +276,7 @@
         @if (porCategoria().length > 0) {
           <app-chart-donut [datos]="chartCategorias()" [size]="170" />
         } @else {
-          <app-empty-state icon="🗂" title="Sin datos" message="Sin ventas por categoría en el período." />
+          <app-empty-state icon="chart" title="Sin datos" message="Sin ventas por categoría en el período." />
         }
       </section>
 
@@ -285,7 +285,7 @@
         @if (porTalla().length > 0) {
           <app-chart-donut [datos]="chartTallas()" [size]="170" />
         } @else {
-          <app-empty-state icon="📐" title="Sin datos" message="Sin ventas por talla en el período." />
+          <app-empty-state icon="chart" title="Sin datos" message="Sin ventas por talla en el período." />
         }
       </section>
 
@@ -294,7 +294,7 @@
         @if (porMarca().length > 0) {
           <app-chart-donut [datos]="chartMarcas()" [size]="170" />
         } @else {
-          <app-empty-state icon="🏷" title="Sin datos" message="Sin ventas por marca en el período." />
+          <app-empty-state icon="chart" title="Sin datos" message="Sin ventas por marca en el período." />
         }
       </section>
     </section>

@@ -58,7 +58,7 @@
 
     @if (total() === 0) {
       <app-empty-state
-        icon="▤"
+        icon="boxes"
         title="Sin productos"
         message="No existen productos para los filtros seleccionados."
       />
@@ -69,7 +69,7 @@
           @if (porEstado().length > 0) {
             <app-chart-donut [datos]="chartEstado()" [esMonto]="false" [size]="170" />
           } @else {
-            <app-empty-state icon="▦" title="Sin datos" message="No hay prendas en este estado." />
+            <app-empty-state icon="chart" title="Sin datos" message="No hay prendas en este estado." />
           }
         </section>
 
@@ -78,7 +78,7 @@
           @if (porCategoria().length > 0) {
             <app-chart-donut [datos]="chartCategoria()" [esMonto]="false" [size]="170" />
           } @else {
-            <app-empty-state icon="🗂" title="Sin datos" message="No hay prendas por categoría." />
+            <app-empty-state icon="chart" title="Sin datos" message="No hay prendas por categoría." />
           }
         </section>
       </section>

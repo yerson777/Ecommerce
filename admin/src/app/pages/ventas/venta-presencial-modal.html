@@ -72,7 +72,7 @@
         </div>
       } @else if (busquedaHecha()) {
         @if (disponibles().length === 0) {
-          <app-empty-state icon="✧" title="Sin prendas" message="No hay prendas disponibles para esa búsqueda." />
+          <app-empty-state icon="boxes" title="Sin prendas" message="No hay prendas disponibles para esa búsqueda." />
         } @else {
           <div class="prenda-resultados">
             @for (prenda of disponibles(); track prenda.id) {

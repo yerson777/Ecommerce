@@ -104,7 +104,7 @@
       @if (resultados(); as page) {
         @if (page.data.length === 0) {
           <app-empty-state
-            icon="📦"
+            icon="truck"
             title="Sin envíos"
             [message]="soloPorEnviar() ? 'No hay pedidos pagados pendientes de envío.' : 'No hay envíos que coincidan con los filtros.'"
           >
@@ -263,7 +263,7 @@
       @if (configCargando() && zonas().length === 0) {
         <div class="center"><app-spinner [size]="24" /></div>
       } @else if (zonas().length === 0) {
-        <app-empty-state icon="🗺️" title="Sin zonas" message="Crea la primera zona de envío." />
+        <app-empty-state icon="truck" title="Sin zonas" message="Crea la primera zona de envío." />
       } @else {
         <div class="table-wrap">
           <table class="table">
@@ -329,7 +329,7 @@
       </div>
 
       @if (modalidades().length === 0) {
-        <app-empty-state icon="🚚" title="Sin modalidades" message="No hay métodos de entrega registrados." />
+        <app-empty-state icon="truck" title="Sin modalidades" message="No hay métodos de entrega registrados." />
       } @else {
         <div class="table-wrap">
           <table class="table">

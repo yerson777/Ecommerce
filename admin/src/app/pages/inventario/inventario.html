@@ -59,7 +59,7 @@
             />
           }
           @if (d.por_estado.length === 0) {
-            <app-empty-state icon="🧵" title="Sin prendas" message="No hay prendas registradas todavía." />
+            <app-empty-state icon="boxes" title="Sin prendas" message="No hay prendas registradas todavía." />
           }
         </div>
       </section>
@@ -216,7 +216,7 @@
 
       @if (resultados(); as page) {
         @if (page.data.length === 0) {
-          <app-empty-state icon="📦" title="Sin prendas" message="No hay prendas que coincidan con los filtros." />
+          <app-empty-state icon="boxes" title="Sin prendas" message="No hay prendas que coincidan con los filtros." />
         } @else {
           <div class="table-wrap">
             <table class="table">
@@ -341,7 +341,7 @@
 
       @if (resultadosSinRotacion(); as page) {
         @if (page.data.length === 0) {
-          <app-empty-state icon="🎉" title="Sin prendas sin rotación" message="Ninguna prenda disponible supera el umbral seleccionado." />
+          <app-empty-state icon="boxes" title="Sin prendas sin rotación" message="Ninguna prenda disponible supera el umbral seleccionado." />
         } @else {
           <div class="table-wrap">
             <table class="table">

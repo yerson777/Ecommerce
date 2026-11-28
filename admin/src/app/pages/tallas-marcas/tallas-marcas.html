@@ -31,7 +31,7 @@
   @if (!cargando() && pestana() === 'tallas') {
     <section class="card">
       @if (tallas().length === 0) {
-        <app-empty-state icon="📐" title="Sin tallas" message="Agregá la primera talla del catálogo." />
+        <app-empty-state icon="tags" title="Sin tallas" message="Agregá la primera talla del catálogo." />
       } @else {
         <div class="table-wrap">
           <table class="table">
@@ -88,7 +88,7 @@
   @if (!cargando() && pestana() === 'marcas') {
     <section class="card">
       @if (marcas().length === 0) {
-        <app-empty-state icon="🏷" title="Sin marcas" message="Agregá la primera marca del catálogo." />
+        <app-empty-state icon="tags" title="Sin marcas" message="Agregá la primera marca del catálogo." />
       } @else {
         <div class="table-wrap">
           <table class="table">
@@ -155,7 +155,7 @@
   @if (!cargando() && pestana() === 'condiciones') {
     <section class="card">
       @if (condiciones().length === 0) {
-        <app-empty-state icon="✦" title="Sin condiciones" message="Agregá la primera condición del catálogo." />
+        <app-empty-state icon="tags" title="Sin condiciones" message="Agregá la primera condición del catálogo." />
       } @else {
         <div class="table-wrap">
           <table class="table">
