@@ -4,11 +4,12 @@ import { ETIQUETA_ESTADO, Producto, ProductoHistorialEntry } from '../../core/mo
 import { ProductosService } from '../../core/services/productos.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
+import { IconComponent } from '../../shared/components/icon/icon';
 import { ModalComponent } from '../../shared/components/modal/modal';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 
 @Component({
-  imports: [CommonModule, ModalComponent, BadgeComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [CommonModule, ModalComponent, BadgeComponent, EmptyStateComponent, IconComponent, SpinnerComponent],
   selector: 'app-historial-modal',
   standalone: true,
   styleUrl: './historial-modal.scss',

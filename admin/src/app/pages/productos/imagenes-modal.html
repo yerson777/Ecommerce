@@ -53,7 +53,7 @@
           (click)="subir(i)"
           [disabled]="i === 0"
         >
-          ↑
+          <app-icon name="arrow-up" [size]="16" />
         </button>
         <button
           type="button"
@@ -62,16 +62,20 @@
           (click)="bajar(i)"
           [disabled]="i >= imagenesOrdenadas().length - 1"
         >
-          ↓
+          <app-icon name="arrow-down" [size]="16" />
         </button>
 
-        <label class="btn btn-ghost btn-icon replace-btn" title="Reemplazar archivo">
-          {{ reemplazandoId() === imagen.id ? '…' : '⇄' }}
+        <label class="btn btn-ghost btn-icon replace-btn" title="Reemplazar archivo" aria-label="Reemplazar archivo">
+          @if (reemplazandoId() === imagen.id) {
+            …
+          } @else {
+            <app-icon name="replace" [size]="16" />
+          }
           <input type="file" accept="image/*" (change)="onReemplazar(imagen, $event)" [disabled]="reemplazandoId() === imagen.id" />
         </label>
 
-        <button type="button" class="btn btn-ghost btn-icon danger" title="Eliminar" (click)="eliminarObjetivo.set(imagen)">
-          🗑
+        <button type="button" class="btn btn-ghost btn-icon danger" title="Eliminar" aria-label="Eliminar imagen" (click)="eliminarObjetivo.set(imagen)">
+          <app-icon name="trash" [size]="16" />
         </button>
       </div>
     </div>

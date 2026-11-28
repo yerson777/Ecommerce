@@ -16,6 +16,7 @@ import { ImagenesService } from '../../core/services/imagenes.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
+import { IconComponent } from '../../shared/components/icon/icon';
 import { ModalComponent } from '../../shared/components/modal/modal';
 
 type EstadoRevision = 'correcta' | 'ligera' | 'fuerte';
@@ -52,7 +53,7 @@ interface FormaProducto {
 }
 
 @Component({
-  imports: [FormsModule, BadgeComponent, ModalComponent],
+  imports: [FormsModule, BadgeComponent, IconComponent, ModalComponent],
   selector: 'app-producto-form-modal',
   standalone: true,
   styleUrl: './producto-form-modal.scss',

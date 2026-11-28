@@ -337,7 +337,7 @@
                       <app-badge [tone]="tonoEstado(entrada.estado_anterior)">
                         {{ etiquetaEstado(entrada.estado_anterior) }}
                       </app-badge>
-                      <span class="historial-flecha">→</span>
+                      <span class="historial-flecha"><app-icon name="arrow-right" [size]="14" /></span>
                     }
                     <app-badge [tone]="tonoEstado(entrada.estado_nuevo)">
                       {{ etiquetaEstado(entrada.estado_nuevo) }}

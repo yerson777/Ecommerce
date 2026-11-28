@@ -4,24 +4,25 @@ import { interval } from 'rxjs';
 import { Router } from '@angular/router';
 import { Notificacion, NotificacionesService } from '../../../core/services/notificaciones.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { IconComponent } from '../icon/icon';
 
 const REFRESCO_MS = 15000;
 
 const ICONO_POR_TIPO: Record<string, string> = {
-  pedido_creado: '📦',
-  pedido_confirmado: '✅',
-  pedido_cancelado: '⛔',
-  pedido_completado: '🏁',
-  pago_registrado: '💳',
-  pago_parcial: '💳',
-  pago_confirmado: '💰',
-  comprobante_recibido: '🧾',
-  comprobante_rechazado: '🧾',
-  saldo_pendiente: '◷',
+  pedido_creado: 'package',
+  pedido_confirmado: 'check-circle',
+  pedido_cancelado: 'x-circle',
+  pedido_completado: 'flag',
+  pago_registrado: 'credit-card',
+  pago_parcial: 'credit-card',
+  pago_confirmado: 'wallet',
+  comprobante_recibido: 'receipt',
+  comprobante_rechazado: 'receipt',
+  saldo_pendiente: 'clock',
 };
 
 @Component({
-  imports: [],
+  imports: [IconComponent],
   selector: 'app-notification-center',
   standalone: true,
   styleUrl: './notification-center.scss',

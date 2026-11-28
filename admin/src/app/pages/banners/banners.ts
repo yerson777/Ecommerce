@@ -23,6 +23,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
+import { IconComponent } from '../../shared/components/icon/icon';
 import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
@@ -75,6 +76,7 @@ function aLocalInput(iso: string | null | undefined): string {
     BadgeComponent,
     ConfirmDialogComponent,
     EmptyStateComponent,
+    IconComponent,
     ModalComponent,
     NotificationCenterComponent,
     SpinnerComponent,

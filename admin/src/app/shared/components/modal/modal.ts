@@ -5,11 +5,13 @@ import {
   input,
   output,
 } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-modal',
   standalone: true,
+  imports: [IconComponent],
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
 })

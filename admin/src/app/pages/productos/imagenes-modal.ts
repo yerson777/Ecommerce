@@ -5,11 +5,12 @@ import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
+import { IconComponent } from '../../shared/components/icon/icon';
 import { ModalComponent } from '../../shared/components/modal/modal';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 
 @Component({
-  imports: [ModalComponent, BadgeComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent],
+  imports: [ModalComponent, BadgeComponent, EmptyStateComponent, IconComponent, SpinnerComponent, ConfirmDialogComponent],
   selector: 'app-imagenes-modal',
   standalone: true,
   styleUrl: './imagenes-modal.scss',

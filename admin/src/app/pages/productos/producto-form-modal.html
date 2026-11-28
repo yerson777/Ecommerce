@@ -185,7 +185,7 @@
               <div class="preview-item">
                 <div class="preview">
                   <img [src]="imagen.preview" [alt]="imagen.archivo.name" />
-                  <button type="button" class="btn btn-icon preview-quitar" title="Quitar" (click)="quitarImagen($index)">✕</button>
+                  <button type="button" class="btn btn-icon preview-quitar" title="Quitar" aria-label="Quitar foto" (click)="quitarImagen($index)"><app-icon name="x" [size]="14" /></button>
                 </div>
                 @if (imagen.revision; as revision) {
                   <div class="revision">

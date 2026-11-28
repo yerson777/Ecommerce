@@ -4,7 +4,7 @@
   }
 
   <button type="button" class="campana" (click)="alternar()" aria-label="Notificaciones">
-    <span class="campana-icono">🔔</span>
+    <span class="campana-icono"><app-icon name="bell" [size]="20" /></span>
     @if (noLeidas() > 0) {
       <span class="insignia">{{ noLeidas() > 99 ? '99+' : noLeidas() }}</span>
     }
@@ -27,7 +27,7 @@
         <ul class="lista">
           @for (notificacion of notificaciones(); track notificacion.id) {
             <li class="item">
-              <span class="item-icono" aria-hidden="true">{{ iconoTipo(notificacion.tipo) }}</span>
+              <span class="item-icono" aria-hidden="true"><app-icon [name]="iconoTipo(notificacion.tipo)" [size]="16" /></span>
               <span class="item-texto">{{ notificacion.mensaje }}</span>
             </li>
           }
