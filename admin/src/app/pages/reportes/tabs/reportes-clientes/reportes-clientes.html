@@ -11,15 +11,15 @@
 @if (datos(); as d) {
   <div class="stack">
     <div class="report-stats">
-      <app-stat-card label="Total de clientes" [value]="d.total" icon="◈" tone="primary" [hint]="d.con_pedidos + ' con pedidos'" />
-      <app-stat-card label="Clientes nuevos" [value]="d.nuevos" icon="✦" tone="info" hint="En el período" />
-      <app-stat-card label="Clientes recurrentes" [value]="d.recurrentes" icon="⟳" tone="success" hint="Con 2 o más pedidos" />
-      <app-stat-card label="Con compras" [value]="d.con_pedidos" icon="✓" tone="neutral" />
-      <app-stat-card label="Sin compras" [value]="d.sin_compras" icon="◌" tone="neutral" hint="Registrados sin pedidos" />
+      <app-stat-card label="Total de clientes" [value]="d.total" icon="users" tone="primary" [hint]="d.con_pedidos + ' con pedidos'" />
+      <app-stat-card label="Clientes nuevos" [value]="d.nuevos" icon="sparkles" tone="info" hint="En el período" />
+      <app-stat-card label="Clientes recurrentes" [value]="d.recurrentes" icon="replace" tone="success" hint="Con 2 o más pedidos" />
+      <app-stat-card label="Con compras" [value]="d.con_pedidos" icon="check" tone="neutral" />
+      <app-stat-card label="Sin compras" [value]="d.sin_compras" icon="x-circle" tone="neutral" hint="Registrados sin pedidos" />
       <app-stat-card
         label="Sin compra posterior"
         [value]="d.sin_recompra"
-        icon="↩"
+        icon="undo"
         tone="warning"
         hint="Un solo pedido (no repitieron)"
       />
@@ -58,7 +58,7 @@
         </div>
       } @else {
         <app-empty-state
-          icon="◈"
+          icon="users"
           title="Sin clientes con compras"
           message="Ningún cliente registra pedidos en el período seleccionado."
         />

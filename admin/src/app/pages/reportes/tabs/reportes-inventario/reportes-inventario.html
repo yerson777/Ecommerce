@@ -50,10 +50,10 @@
 @if (!cargando()) {
   <div class="stack">
     <div class="report-stats">
-      <app-stat-card label="Total de prendas" [value]="total()" icon="◉" tone="primary" />
-      <app-stat-card label="Disponibles" [value]="disponibles()" icon="✓" tone="success" />
-      <app-stat-card label="Reservadas" [value]="reservadas()" icon="◷" tone="warning" />
-      <app-stat-card label="Vendidas" [value]="vendidas()" icon="★" tone="danger" />
+      <app-stat-card label="Total de prendas" [value]="total()" icon="boxes" tone="primary" />
+      <app-stat-card label="Disponibles" [value]="disponibles()" icon="check" tone="success" />
+      <app-stat-card label="Reservadas" [value]="reservadas()" icon="clock" tone="warning" />
+      <app-stat-card label="Vendidas" [value]="vendidas()" icon="star" tone="danger" />
     </div>
 
     @if (total() === 0) {

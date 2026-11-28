@@ -12,12 +12,12 @@
   <div class="stack">
     <section class="card">
       <div class="stats-grid">
-        <app-stat-card label="Total cobrado" [value]="moneda(d.resumen.total_cobrado)" icon="Bs" tone="success" hint="Pagos confirmados" />
-        <app-stat-card label="Total pendiente" [value]="moneda(d.resumen.total_pendiente)" icon="◷" tone="warning" hint="Por cobrar" />
-        <app-stat-card label="Cantidad de pagos" [value]="d.resumen.cantidad_pagos" icon="💳" tone="primary" />
-        <app-stat-card label="Pedidos pagados" [value]="d.resumen.pedidos_pagados" icon="✓" tone="neutral" hint="Totalmente pagados" />
-        <app-stat-card label="Parcialmente pagados" [value]="d.resumen.pedidos_parciales" icon="◑" tone="info" />
-        <app-stat-card label="Pendientes de pago" [value]="d.resumen.pedidos_pendientes" icon="◷" tone="warning" />
+        <app-stat-card label="Total cobrado" [value]="moneda(d.resumen.total_cobrado)" icon="wallet" tone="success" hint="Pagos confirmados" />
+        <app-stat-card label="Total pendiente" [value]="moneda(d.resumen.total_pendiente)" icon="clock" tone="warning" hint="Por cobrar" />
+        <app-stat-card label="Cantidad de pagos" [value]="d.resumen.cantidad_pagos" icon="credit-card" tone="primary" />
+        <app-stat-card label="Pedidos pagados" [value]="d.resumen.pedidos_pagados" icon="check" tone="neutral" hint="Totalmente pagados" />
+        <app-stat-card label="Parcialmente pagados" [value]="d.resumen.pedidos_parciales" icon="chart" tone="info" />
+        <app-stat-card label="Pendientes de pago" [value]="d.resumen.pedidos_pendientes" icon="clock" tone="warning" />
       </div>
     </section>
 
@@ -27,7 +27,7 @@
         @if (porMetodo().length > 0) {
           <app-chart-donut [datos]="chartMetodos()" [size]="180" />
         } @else {
-          <app-empty-state icon="💳" title="Sin pagos" message="No hay pagos registrados en este período." />
+          <app-empty-state icon="credit-card" title="Sin pagos" message="No hay pagos registrados en este período." />
         }
 
         @if (porMetodo().length > 0) {
@@ -111,7 +111,7 @@
           </div>
         } @else {
           <app-empty-state
-            icon="💳"
+            icon="credit-card"
             title="Sin pagos"
             message="No hay pagos para los filtros seleccionados."
           />
