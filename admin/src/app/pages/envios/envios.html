@@ -139,12 +139,14 @@
                       <span class="muted small">{{ pedido.cliente?.telefono ?? 'Sin teléfono' }}</span>
                     </td>
                     <td data-label="Zona / destino">
+                      <div class="cell-stack">
                       <div>{{ zonaPrincipal(pedido) }}</div>
                       @if (pedido.zona_envio?.costo_por_confirmar) {
                         <span class="muted small">Costo por confirmar</span>
                       } @else {
                         <span class="muted small">{{ pedido.cliente?.direccion ?? '—' }}</span>
                       }
+                      </div>
                     </td>
                     <td data-label="Modalidad">{{ etiquetaModalidad(pedido.modalidad_entrega) }}</td>
                     <td data-label="Envío">
@@ -157,12 +159,14 @@
                       }
                     </td>
                     <td data-label="Guía">
+                      <div class="cell-stack">
                       @if (pedido.envio?.numero_guia) {
                         <div class="mono small">{{ pedido.envio?.numero_guia }}</div>
                         <span class="muted small">{{ pedido.envio?.paqueteria ?? '—' }}</span>
                       } @else {
                         <span class="muted">—</span>
                       }
+                      </div>
                     </td>
                     <td class="mono" data-label="Costo">{{ moneda(pedido.costo_envio) }}</td>
                     <td data-label="Acciones">
