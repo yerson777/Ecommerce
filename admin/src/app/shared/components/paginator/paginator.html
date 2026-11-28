@@ -5,7 +5,7 @@
 
   <button
     type="button"
-    class="btn btn-ghost btn-sm"
+    class="btn btn-ghost btn-sm paginator-prev"
     [disabled]="page() <= 1"
     (click)="irA(page() - 1)"
   >
@@ -16,7 +16,7 @@
 
   <button
     type="button"
-    class="btn btn-ghost btn-sm"
+    class="btn btn-ghost btn-sm paginator-next"
     [disabled]="page() >= lastPage()"
     (click)="irA(page() + 1)"
   >

@@ -15,3 +15,63 @@
 .paginator-page {
   font-weight: 500;
 }
+
+@media (max-width: 1023px),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  :host {
+    display: block;
+    width: 100%;
+  }
+
+  .paginator {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "info info info"
+      "prev page next";
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+
+  .paginator-info {
+    grid-area: info;
+    justify-self: center;
+    margin-right: 0;
+    text-align: center;
+  }
+
+  .paginator-prev {
+    grid-area: prev;
+    justify-self: start;
+  }
+
+  .paginator-page {
+    grid-area: page;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .paginator-next {
+    grid-area: next;
+    justify-self: end;
+  }
+
+  .paginator .btn {
+    min-height: 40px;
+    min-width: 84px;
+  }
+
+  @media (max-width: 340px) {
+    .paginator-page {
+      font-size: 12px;
+    }
+
+    .paginator .btn {
+      min-width: 0;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
+}
