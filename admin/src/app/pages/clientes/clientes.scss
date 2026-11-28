@@ -222,3 +222,33 @@
     min-height: 40px;
   }
 }
+
+@media (max-width: 767px) {
+  .celda-cliente {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    text-align: left;
+  }
+
+  .celda-cliente::before {
+    flex: none;
+    max-width: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .celda-cliente .cell-stack {
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+  }
+
+  .celda-cliente .cell-stack > * {
+    text-align: left;
+  }
+
+  .celda-cliente .muted {
+    overflow-wrap: anywhere;
+  }
+}
