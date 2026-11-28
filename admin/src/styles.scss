@@ -101,7 +101,8 @@ textarea {
 
 /* Acciones/filtros: transparentes en escritorio; cada pantalla define su layout mobile/tablet */
 .page-actions,
-.filters-actions {
+.filters-actions,
+.filters-grid {
   display: contents;
 }
 
@@ -1613,6 +1614,27 @@ app-modal .modal-footer [modal-footer] .btn-danger {
   @media (orientation: landscape) and (max-height: 600px) {
     .page app-notification-center {
       top: calc(env(safe-area-inset-top) + 8px);
+    }
+  }
+}
+
+@media (max-width: 1023px),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  .filters-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    flex: 1 1 100%;
+  }
+
+  .filters-grid .field {
+    min-width: 0;
+  }
+
+  @media (min-width: 640px), (orientation: landscape) {
+    .filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }

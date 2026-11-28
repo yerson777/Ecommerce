@@ -93,3 +93,17 @@
     }
   }
 }
+
+@media (max-width: 1023px),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  .toolbar .field.grow {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbar > .btn-ghost {
+    flex: 1 1 100%;
+    min-height: 40px;
+  }
+}

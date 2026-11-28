@@ -25,6 +25,7 @@
         />
       </div>
 
+      <div class="filters-grid">
       <div class="field">
         <label>Categoría</label>
         <select class="select" [(ngModel)]="filtros().categoria" (change)="onBuscar()">
@@ -110,6 +111,7 @@
           <option [ngValue]="30">30</option>
           <option [ngValue]="50">50</option>
         </select>
+      </div>
       </div>
 
       <button type="button" class="btn btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
