@@ -69,6 +69,7 @@
                   }
                 </td>
                 <td data-label="Enlace">
+                  <div class="cell-stack">
                   @if (banner.enlace_tipo === 'ninguno') {
                     <span class="muted">—</span>
                   } @else {
@@ -80,8 +81,10 @@
                   @if (banner.aviso_destino) {
                     <div class="aviso-destino">⚠ {{ banner.aviso_destino }}</div>
                   }
+                  </div>
                 </td>
                 <td class="muted small-cell" data-label="Vigencia">
+                  <div class="cell-stack">
                   <div>
                     @if (banner.fecha_inicio) {
                       {{ banner.fecha_inicio | date: 'dd/MM/yyyy HH:mm' }}
@@ -95,6 +98,7 @@
                     } @else {
                       Sin fin
                     }
+                  </div>
                   </div>
                 </td>
                 <td data-label="Estado">
