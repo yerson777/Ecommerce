@@ -1638,3 +1638,41 @@ app-modal .modal-footer [modal-footer] .btn-danger {
     }
   }
 }
+
+@media (max-width: 1023px),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  .toolbar {
+    gap: 0.5rem;
+  }
+
+  .toolbar .field,
+  .toolbar .field.grow {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbar > .btn-ghost {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-height: 40px;
+  }
+
+  .header-actions,
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .header-actions .btn,
+  .page-actions .btn {
+    min-height: 40px;
+  }
+
+  @media (min-width: 640px), (orientation: landscape) {
+    .toolbar .field:not(.grow) {
+      flex: 1 1 calc(50% - 0.25rem);
+    }
+  }
+}
