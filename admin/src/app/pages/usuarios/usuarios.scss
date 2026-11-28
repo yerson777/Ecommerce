@@ -56,3 +56,17 @@
   justify-content: flex-end;
   margin-top: 1rem;
 }
+
+@media (max-width: 1023px),
+       (orientation: landscape) and (max-height: 600px),
+       (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  .toolbar .field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbar > .btn-ghost {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-height: 40px;
+  }
+}
