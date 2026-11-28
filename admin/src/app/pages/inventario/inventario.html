@@ -237,10 +237,12 @@
                   <tr>
                     <td class="mono" data-label="Código">{{ producto.codigo }}</td>
                     <td data-label="Nombre">
+                      <div class="cell-stack">
                       <strong>{{ producto.nombre }}</strong>
                       @if (!producto.publicado) {
                         <app-badge tone="neutral">Oculta</app-badge>
                       }
+                      </div>
                     </td>
                     <td data-label="Categoría · Talla">{{ (producto.categoria?.nombre ?? '—') + ' · ' + (producto.talla?.nombre ?? '—') }}</td>
                     <td data-label="Precio">{{ moneda(producto.precio) }}</td>
