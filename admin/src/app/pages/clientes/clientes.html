@@ -80,6 +80,7 @@
               @for (cliente of page.data; track cliente.id) {
                 <tr>
                   <td data-label="Cliente">
+                    <div class="cell-stack">
                     <div class="cliente-nombre">
                       {{ cliente.nombre }}
                       @if (cliente.bloqueado) {
@@ -97,20 +98,24 @@
                       <div class="muted">{{ cliente.email }}</div>
                     }
                     <div class="muted">Registro: {{ formatearFecha(cliente.created_at) }}</div>
+                    </div>
                   </td>
                   <td class="muted" data-label="Teléfono">{{ cliente.telefono ?? '—' }}</td>
                   <td class="muted" data-label="Ciudad">{{ cliente.ciudad ?? '—' }}</td>
                   <td data-label="Pedidos">{{ cliente.pedidos_count ?? 0 }}</td>
                   <td data-label="Total comprado">{{ moneda(cliente.total_comprado) }}</td>
                   <td class="mono" data-label="Último pedido">
+                    <div class="cell-stack">
                     @if (cliente.ultimo_pedido) {
                       <span class="mono">{{ cliente.ultimo_pedido.numero_pedido }}</span>
                       <div class="muted">{{ formatearFecha(cliente.ultimo_pedido.fecha_pedido) }}</div>
                     } @else {
                       <span class="muted">—</span>
                     }
+                    </div>
                   </td>
                   <td data-label="Estado">
+                    <div class="cell-stack">
                     @if (cliente.ultimo_pedido) {
                       <app-badge [tone]="tonoEstado(cliente.ultimo_pedido.estado)">
                         {{ etiquetaEstado(cliente.ultimo_pedido.estado) }}
@@ -121,6 +126,7 @@
                     @if (filtros().filtro === 'pendientes' && cliente.pedidos_pendientes_count && cliente.pedidos_pendientes_count > 0) {
                       <div class="muted" style="font-size: 0.75rem; margin-top: 0.2rem">{{ cliente.pedidos_pendientes_count }} pendientes</div>
                     }
+                    </div>
                   </td>
                   <td data-label="Acciones">
                     <div class="actions">

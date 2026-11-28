@@ -464,6 +464,8 @@ textarea {
   :is(.table-wrap, .report-table-wrap) > .table > tbody > tr {
     display: block;
     width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
     margin: 0 0 12px;
     padding: 10px 12px;
     background: var(--surface);
@@ -481,6 +483,10 @@ textarea {
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    flex-wrap: wrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     width: 100%;
     padding: 7px 0;
     border: 0;
@@ -517,7 +523,24 @@ textarea {
 
   :is(.table-wrap, .report-table-wrap) > .table > tbody > tr > td > * {
     min-width: 0;
+    max-width: 100%;
     text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .cell-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    min-width: 0;
+    max-width: 100%;
+    text-align: right;
+  }
+
+  .cell-stack > * {
+    max-width: 100%;
   }
 
   /* Celda de acciones: al final, a todo el ancho y con botones en cuadrícula. */
