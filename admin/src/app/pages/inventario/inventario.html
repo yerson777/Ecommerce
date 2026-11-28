@@ -40,10 +40,10 @@
 
   @if (pestana() === 'resumen' && datos(); as d) {
     <div class="stats-grid">
-      <app-stat-card label="Total de prendas" [value]="d.total" icon="◉" tone="primary" />
-      <app-stat-card label="Valor a venta" [value]="moneda(d.valor_total)" icon="₡" tone="success" hint="Suma de precios de venta" />
-      <app-stat-card label="Publicadas" [value]="d.publicados" icon="👁" tone="info" />
-      <app-stat-card label="Ocultas" [value]="d.ocultas.total" icon="🙈" tone="neutral" [hint]="moneda(d.ocultas.valor)" />
+      <app-stat-card label="Total de prendas" [value]="d.total" icon="boxes" tone="primary" />
+      <app-stat-card label="Valor a venta" [value]="moneda(d.valor_total)" icon="wallet" tone="success" hint="Suma de precios de venta" />
+      <app-stat-card label="Publicadas" [value]="d.publicados" icon="eye" tone="info" />
+      <app-stat-card label="Ocultas" [value]="d.ocultas.total" icon="eye-off" tone="neutral" [hint]="moneda(d.ocultas.valor)" />
     </div>
 
     <div class="grid-2">

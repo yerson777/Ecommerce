@@ -14,9 +14,9 @@
 
   @if (saldo(); as s) {
     <div class="stats-grid">
-      <app-stat-card label="Saldo disponible" [value]="moneda(s.saldo)" icon="Σ" tone="primary" [hint]="'Ingresos ' + moneda(s.ingresos) + ' · Egresos ' + moneda(s.egresos)" />
-      <app-stat-card label="Ingresos" [value]="moneda(s.ingresos)" icon="↗" tone="success" hint="Cobros y entradas de dinero" />
-      <app-stat-card label="Egresos" [value]="moneda(s.egresos)" icon="↘" tone="danger" hint="Gastos y salidas de dinero" />
+      <app-stat-card label="Saldo disponible" [value]="moneda(s.saldo)" icon="wallet" tone="primary" [hint]="'Ingresos ' + moneda(s.ingresos) + ' · Egresos ' + moneda(s.egresos)" />
+      <app-stat-card label="Ingresos" [value]="moneda(s.ingresos)" icon="arrow-up" tone="success" hint="Cobros y entradas de dinero" />
+      <app-stat-card label="Egresos" [value]="moneda(s.egresos)" icon="arrow-down" tone="danger" hint="Gastos y salidas de dinero" />
     </div>
   }
 

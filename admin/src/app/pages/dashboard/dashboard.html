@@ -28,28 +28,28 @@
       <app-stat-card
         label="Por cobrar"
         [value]="moneda(d.pagos.total_pendiente)"
-        icon="◷"
+        icon="clock"
         tone="warning"
         [hint]="d.pagos.pedidos.pendientes_de_pago + ' pedidos sin pagar'"
       />
       <app-stat-card
         label="Cobrado"
         [value]="moneda(d.pagos.total_cobrado)"
-        icon="Bs"
+        icon="credit-card"
         tone="success"
         [hint]="d.pagos.pagos.sin_venta + ' pagos sin venta asociada'"
       />
       <app-stat-card
         label="Ganancia"
         [value]="moneda(d.ganancia.total)"
-        icon="★"
+        icon="star"
         tone="primary"
         [hint]="'Margen ' + d.ganancia.margen_pct + '% sobre ' + moneda(d.ganancia.ingresos)"
       />
       <app-stat-card
         label="Caja"
         [value]="moneda(d.caja.saldo)"
-        icon="▣"
+        icon="wallet"
         tone="success"
         [hint]="'Entradas ' + moneda(d.caja.ingresos) + ' · Salidas ' + moneda(d.caja.egresos)"
       />
@@ -59,28 +59,28 @@
       <app-stat-card
         label="Ticket promedio"
         [value]="moneda(d.metricas.ticket_promedio)"
-        icon="§"
+        icon="receipt"
         tone="info"
         [hint]="d.ventas.total + ' ventas cerradas'"
       />
       <app-stat-card
         label="Inventario vendido"
         [value]="d.metricas.porcentaje_inventario_vendido + '%'"
-        icon="◑"
+        icon="chart"
         tone="primary"
         [hint]="d.metricas.prendas_vendidas + ' de ' + d.metricas.prendas_totales + ' prendas'"
       />
       <app-stat-card
         label="Tiempo de venta"
         [value]="d.metricas.tiempo_promedio_venta_dias + ' días'"
-        icon="◷"
+        icon="clock"
         tone="neutral"
         hint="Desde el ingreso hasta la venta"
       />
       <app-stat-card
         label="Por vencer"
         [value]="d.reservas_por_vencer.length"
-        icon="◔"
+        icon="clock"
         tone="warning"
         hint="Reservas activas"
       />
