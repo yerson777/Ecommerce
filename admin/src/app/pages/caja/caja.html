@@ -220,6 +220,7 @@
                     </app-badge>
                   </td>
                   <td data-label="Descripción">
+                    <div class="cell-stack">
                     <div>{{ movimiento.descripcion ?? '—' }}</div>
                     @if (movimiento.pago) {
                       <div class="muted small">
@@ -229,12 +230,15 @@
                         }
                       </div>
                     }
+                    </div>
                   </td>
                   <td data-label="Origen">
+                    <div class="cell-stack">
                     <span class="muted">{{ etiquetaFuente(movimiento.fuente) }}</span>
                     @if (movimiento.gasto?.categoria) {
                       <div class="muted small">{{ movimiento.gasto!.categoria }}</div>
                     }
+                    </div>
                   </td>
                   <td class="mono" data-label="Monto">
                     <span [class.pos-total]="movimiento.tipo === 'ingreso'" [class.neg-total]="movimiento.tipo === 'egreso'">
