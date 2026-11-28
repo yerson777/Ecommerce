@@ -26,7 +26,7 @@
         [class.tab--active]="tab() === item.clave"
         (click)="seleccionarTab(item.clave)"
       >
-        <span class="tab-icon">{{ item.icono }}</span>
+        <span class="tab-icon" aria-hidden="true"><app-icon [name]="item.icono" [size]="16" /></span>
         {{ item.etiqueta }}
       </button>
     }

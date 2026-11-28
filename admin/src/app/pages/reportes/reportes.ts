@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { PeriodoReporte, ReporteFiltros } from '../../core/models/reporte';
 import { PeriodFilterComponent } from '../../shared/components/period-filter/period-filter';
+import { IconComponent } from '../../shared/components/icon/icon';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { ReportesClientesComponent } from './tabs/reportes-clientes/reportes-clientes';
 import { ReportesInventarioComponent } from './tabs/reportes-inventario/reportes-inventario';
@@ -14,6 +15,7 @@ export type TabReporte = 'resumen' | 'ventas' | 'pedidos' | 'pagos' | 'inventari
 @Component({
   imports: [
     PeriodFilterComponent,
+    IconComponent,
     NotificationCenterComponent,
     ReportesResumenComponent,
     ReportesVentasComponent,
@@ -41,12 +43,12 @@ export class ReportesComponent {
   }));
 
   readonly tabs: { clave: TabReporte; etiqueta: string; icono: string }[] = [
-    { clave: 'resumen', etiqueta: 'Resumen', icono: '◧' },
-    { clave: 'ventas', etiqueta: 'Ventas', icono: '§' },
-    { clave: 'pedidos', etiqueta: 'Pedidos', icono: '📦' },
-    { clave: 'pagos', etiqueta: 'Pagos', icono: '💳' },
-    { clave: 'inventario', etiqueta: 'Inventario', icono: '▤' },
-    { clave: 'clientes', etiqueta: 'Clientes', icono: '◈' },
+    { clave: 'resumen', etiqueta: 'Resumen', icono: 'grid' },
+    { clave: 'ventas', etiqueta: 'Ventas', icono: 'receipt' },
+    { clave: 'pedidos', etiqueta: 'Pedidos', icono: 'package' },
+    { clave: 'pagos', etiqueta: 'Pagos', icono: 'credit-card' },
+    { clave: 'inventario', etiqueta: 'Inventario', icono: 'boxes' },
+    { clave: 'clientes', etiqueta: 'Clientes', icono: 'users' },
   ];
 
   seleccionarTab(clave: TabReporte): void {

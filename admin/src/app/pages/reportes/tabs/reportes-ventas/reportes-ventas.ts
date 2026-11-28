@@ -15,6 +15,7 @@ import { ReportesService } from '../../../../core/services/reportes.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { imprimirReporteA4 } from '../../../../core/utils/impresion';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
+import { IconComponent } from '../../../../shared/components/icon/icon';
 import { BadgeComponent } from '../../../../shared/components/badge/badge';
 import { ChartBarsComponent } from '../../../../shared/components/chart-bars/chart-bars';
 import { ChartDonutComponent } from '../../../../shared/components/chart-donut/chart-donut';
@@ -22,7 +23,7 @@ import { ChartDato } from '../../../../shared/components/chart.models';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner';
 
 @Component({
-  imports: [BadgeComponent, ChartBarsComponent, ChartDonutComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [BadgeComponent, ChartBarsComponent, ChartDonutComponent, EmptyStateComponent, IconComponent, SpinnerComponent],
   selector: 'app-reportes-ventas',
   standalone: true,
   styleUrl: './reportes-ventas.scss',

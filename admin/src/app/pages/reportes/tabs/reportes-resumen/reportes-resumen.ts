@@ -3,10 +3,11 @@ import { formatearMoneda } from '../../../../core/utils/formato';
 import { ReporteFiltros, ReporteResumen } from '../../../../core/models/reporte';
 import { ReportesService } from '../../../../core/services/reportes.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
+import { IconComponent } from '../../../../shared/components/icon/icon';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner';
 
 @Component({
-  imports: [EmptyStateComponent, SpinnerComponent],
+  imports: [EmptyStateComponent, IconComponent, SpinnerComponent],
   selector: 'app-reportes-resumen',
   standalone: true,
   styleUrl: './reportes-resumen.scss',
