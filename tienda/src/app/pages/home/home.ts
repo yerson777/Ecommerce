@@ -18,7 +18,7 @@ import { ConfiguracionService } from '../../core/services/configuracion.service'
 import { MEDIDAS_BANNER } from '../../core/models/banner';
 import { ProductoPublico } from '../../core/models/producto';
 import { formatearPrecio, precioEfectivo, tieneOferta } from '../../core/utils/precio';
-import { esDisponible, estadoTexto, imagenPrincipal } from '../../core/utils/producto';
+import { esDisponible, estadoTexto, imagenPrincipal, imagenPrincipalVariante } from '../../core/utils/producto';
 import { RevealDirective, motionReducido } from './reveal';
 
 type Icono = 'unidad' | 'reserva' | 'pago' | 'entrega' | 'seguimiento' | 'whatsapp';
@@ -266,6 +266,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly precioEfectivo = precioEfectivo;
   readonly tieneOferta = tieneOferta;
   readonly imagenPrincipal = imagenPrincipal;
+  readonly imagenPrincipalVariante = imagenPrincipalVariante;
   readonly esDisponible = esDisponible;
   readonly estadoTexto = estadoTexto;
 
@@ -286,7 +287,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       precio: this.precioEfectivo(producto),
       precio_original: this.tieneOferta(producto) ? producto.precio : null,
       descuento_porcentaje: producto.descuento_porcentaje ?? null,
-      imagen: this.imagenPrincipal(producto),
+      imagen: this.imagenPrincipalVariante(producto, 'thumb'),
     });
 
     if (agregado) {

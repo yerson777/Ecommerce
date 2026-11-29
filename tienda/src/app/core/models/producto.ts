@@ -1,6 +1,9 @@
 export interface ImagenPublica {
   id: number;
   url: string;
+  url_thumb?: string;
+  url_medium?: string;
+  url_large?: string;
   es_principal: boolean;
   orden: number;
 }

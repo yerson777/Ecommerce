@@ -19,8 +19,10 @@
               class="foto-grande"
               [class.foto-grande--zoom]="zoomActivo()"
               [ngStyle]="zoomActivo() ? zoomImagenEstilo() : null"
-              [src]="fotoActiva()"
+              [src]="fotoGrandeUrl() ?? fotoActiva()"
               [alt]="producto.nombre"
+              fetchpriority="high"
+              decoding="async"
             />
             <div
               *ngIf="!fotoActiva()"
@@ -34,8 +36,10 @@
               *ngFor="let imagen of producto.imagenes"
               class="miniatura"
               [class.miniatura--activa]="fotoActiva() === imagen.url"
-              [src]="imagen.url"
+              [src]="imagen.url_medium ?? imagen.url"
               [alt]="producto.nombre"
+              loading="lazy"
+              decoding="async"
               (click)="cambiarFoto(imagen.url)"
             />
           </div>
@@ -109,10 +113,11 @@
                 <img
                   *ngIf="imagenRelacionado(item)"
                   class="rel-foto"
-                  [src]="imagenRelacionado(item)"
-                  [alt]="item.nombre"
-                  loading="lazy"
-                />
+            [src]="imagenRelacionado(item)"
+            [alt]="item.nombre"
+            loading="lazy"
+            decoding="async"
+          />
                 <div *ngIf="!imagenRelacionado(item)" class="rel-foto rel-foto--empty">
                   Sin foto
                 </div>

@@ -16,10 +16,12 @@
           <div class="linea prenda-fila" *ngFor="let item of items()">
             <img
               *ngIf="item.imagen"
-              class="linea-foto prenda-foto"
-              [src]="item.imagen"
-              [alt]="item.nombre"
-            />
+            class="linea-foto prenda-foto"
+            [src]="item.imagen"
+            [alt]="item.nombre"
+            loading="lazy"
+            decoding="async"
+          />
             <div *ngIf="!item.imagen" class="linea-foto prenda-foto prenda-sin-foto">
               <svg
                 class="prenda-sin-foto-icono"

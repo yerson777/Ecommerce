@@ -312,8 +312,8 @@
                   (click)="verDetalle(prenda.id)"
                   [attr.aria-label]="'Ver ' + prenda.nombre"
                 >
-                  @if (imagenPrincipal(prenda); as foto) {
-                    <img class="prenda-foto" [src]="foto" [alt]="prenda.nombre" loading="lazy" />
+                  @if (imagenPrincipalVariante(prenda, 'thumb'); as foto) {
+                    <img class="prenda-foto" [src]="foto" [alt]="prenda.nombre" loading="lazy" decoding="async" />
                   } @else {
                     <span class="prenda-sin-foto">Sin foto</span>
                   }

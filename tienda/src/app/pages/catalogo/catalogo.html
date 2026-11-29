@@ -137,15 +137,19 @@
       <div class="grid catalogo-grid" *ngIf="productos().length > 0">
         <div
           class="card producto-card"
-          *ngFor="let producto of productos()"
+          *ngFor="let producto of productos(); let i = index"
           (click)="verDetalle(producto.id)"
         >
           <img
             *ngIf="imagenPrincipal(producto)"
             class="producto-foto"
-            [src]="imagenPrincipal(producto)"
+            [src]="imagenPrincipalVariante(producto, 'thumb')"
+            [attr.srcset]="imagenPrincipalVariante(producto, 'thumb') + ' 600w, ' + imagenPrincipalVariante(producto, 'medium') + ' 1000w'"
+            sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 25vw"
             [alt]="producto.nombre"
-            loading="lazy"
+            [attr.loading]="i < 4 ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="i < 4 ? 'high' : null"
+            decoding="async"
           />
           <div *ngIf="!imagenPrincipal(producto)" class="producto-foto producto-foto--empty">
             Sin foto

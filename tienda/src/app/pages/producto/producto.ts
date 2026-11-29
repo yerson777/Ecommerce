@@ -6,7 +6,7 @@ import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
 import { ProductoPublico } from '../../core/models/producto';
 import { formatearPrecio, precioEfectivo, tieneOferta } from '../../core/utils/precio';
-import { imagenPrincipal } from '../../core/utils/producto';
+import { imagenPrincipal, imagenPrincipalVariante } from '../../core/utils/producto';
 
 @Component({
   imports: [CommonModule, RouterLink],
@@ -116,7 +116,7 @@ export class ProductoComponent implements OnInit {
     });
   }
 
-  readonly imagenRelacionado = imagenPrincipal;
+  readonly imagenRelacionado = (producto: ProductoPublico) => imagenPrincipalVariante(producto, 'thumb');
 
   verRelacionado(id: number): void {
     this.router.navigate(['/producto', id]);
@@ -159,6 +159,20 @@ export class ProductoComponent implements OnInit {
     this.fotoActiva.set(url);
     this.zoomActivo.set(false);
     this.zoomImagenEstilo.set({});
+  }
+
+  private imagenActual() {
+    return this.producto()?.imagenes.find((imagen) => imagen.url === this.fotoActiva()) ?? this.producto()?.imagenes[0];
+  }
+
+  fotoGrandeUrl(): string | null {
+    const imagen = this.imagenActual();
+    return imagen ? (imagen.url_large ?? imagen.url) : null;
+  }
+
+  fotoThumbUrl(): string | null {
+    const imagen = this.imagenActual();
+    return imagen ? (imagen.url_thumb ?? imagen.url) : null;
   }
 
   onZoomEntrar(evento: PointerEvent): void {
@@ -216,7 +230,7 @@ export class ProductoComponent implements OnInit {
       precio: this.precioEfectivo(producto),
       precio_original: this.tieneOferta(producto) ? producto.precio : null,
       descuento_porcentaje: producto.descuento_porcentaje ?? null,
-      imagen: this.fotoActiva(),
+      imagen: this.fotoThumbUrl(),
     });
 
     this.cartToast.cerrar();

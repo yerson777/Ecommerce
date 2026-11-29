@@ -9,7 +9,7 @@ import { MEDIDAS_BANNER } from '../../core/models/banner';
 import { ProductoPublico, CategoriaRef, TallaRef } from '../../core/models/producto';
 import { OfertaPublica } from '../../core/models/oferta';
 import { formatearPrecio, precioEfectivo, tieneOferta } from '../../core/utils/precio';
-import { imagenPrincipal } from '../../core/utils/producto';
+import { imagenPrincipal, imagenPrincipalVariante } from '../../core/utils/producto';
 
 @Component({
   imports: [CommonModule],
@@ -33,6 +33,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly precioEfectivo = precioEfectivo;
   readonly tieneOferta = tieneOferta;
   readonly imagenPrincipal = imagenPrincipal;
+  readonly imagenPrincipalVariante = imagenPrincipalVariante;
 
   readonly busqueda = signal('');
   readonly categoriaActiva = signal<number | null>(null);
@@ -168,7 +169,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   }
 
   agregarAlCarrito(producto: ProductoPublico): void {
-    const imagen = this.imagenPrincipal(producto);
+    const imagen = this.imagenPrincipalVariante(producto, 'thumb');
     const agregado = this.carrito.agregar({
       producto_id: producto.id,
       codigo: producto.codigo,
