@@ -42,35 +42,50 @@ class ImagenVariantesService
         return $urlOriginal;
     }
 
-    public function generarParaRuta(string $ruta): void
+    public function generarParaRuta(string $ruta, bool $forzar = false): int
     {
         $disco = Storage::disk(self::DISCO);
 
         if (! $disco->exists($ruta)) {
-            return;
+            return 0;
         }
 
         $abs = $disco->path($ruta);
         $info = @getimagesize($abs);
 
         if ($info === false) {
-            return;
+            return 0;
         }
 
         [$w, $h] = $info;
 
         if ($w * $h > self::MAX_PIXELES) {
-            return;
+            return 0;
         }
 
         $src = @imagecreatefromstring(file_get_contents($abs));
 
         if ($src === false) {
-            return;
+            return 0;
         }
 
         try {
+            $orientada = $this->aplicarOrientacion($src, $abs, $info['mime'] ?? '');
+
+            if ($orientada !== $src) {
+                imagedestroy($src);
+                $src = $orientada;
+            }
+
+            $w = imagesx($src);
+            $h = imagesy($src);
+            $creadas = 0;
+
             foreach (self::TAMANOS as $tamano => $ancho) {
+                if (! $forzar && $this->existeVariante($ruta, $tamano)) {
+                    continue;
+                }
+
                 $tw = min($w, $ancho);
                 $th = max(1, (int) round($h * $tw / $w));
 
@@ -85,10 +100,61 @@ class ImagenVariantesService
                 imagedestroy($dst);
 
                 $disco->put($this->rutaVariante($ruta, $tamano), $bin);
+                $creadas++;
             }
+
+            return $creadas;
         } finally {
             imagedestroy($src);
         }
+    }
+
+    private function aplicarOrientacion($src, string $abs, string $mime)
+    {
+        if (! in_array($mime, ['image/jpeg', 'image/tiff'], true) || ! function_exists('exif_read_data')) {
+            return $src;
+        }
+
+        $exif = @exif_read_data($abs);
+        $orientacion = (int) ($exif['Orientation'] ?? 1);
+
+        return match ($orientacion) {
+            2 => $this->voltear($src, IMG_FLIP_HORIZONTAL),
+            3 => $this->rotar($src, 180),
+            4 => $this->voltear($src, IMG_FLIP_VERTICAL),
+            5 => $this->transponer($src, -90),
+            6 => $this->rotar($src, -90),
+            7 => $this->transponer($src, 90),
+            8 => $this->rotar($src, 90),
+            default => $src,
+        };
+    }
+
+    private function rotar($src, int $grados)
+    {
+        $rotada = imagerotate($src, $grados, 0);
+
+        return $rotada === false ? $src : $rotada;
+    }
+
+    private function voltear($src, int $modo)
+    {
+        imageflip($src, $modo);
+
+        return $src;
+    }
+
+    private function transponer($src, int $grados)
+    {
+        $rotada = imagerotate($src, $grados, 0);
+
+        if ($rotada === false) {
+            return $src;
+        }
+
+        imageflip($rotada, IMG_FLIP_HORIZONTAL);
+
+        return $rotada;
     }
 
     public function eliminarVariantes(string $ruta): void

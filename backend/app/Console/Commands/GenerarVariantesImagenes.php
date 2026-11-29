@@ -10,6 +10,7 @@ class GenerarVariantesImagenes extends Command
 {
     protected $signature = 'imagenes:generar-variantes
                             {--apply : Genera las variantes (por defecto solo simula)}
+                            {--regenerar : Recrea las variantes existentes}
                             {--limit= : Máximo de imágenes a revisar}';
 
     protected $description = 'Genera variantes WebP (thumb/medium/large) de las fotos existentes sin tocar los originales.';
@@ -18,6 +19,7 @@ class GenerarVariantesImagenes extends Command
     {
         $limite = $this->option('limit');
         $limite = $limite !== null ? max(1, (int) $limite) : null;
+        $regenerar = (bool) $this->option('regenerar');
 
         $ids = ProductoImagen::query()
             ->orderBy('id')
@@ -35,7 +37,7 @@ class GenerarVariantesImagenes extends Command
                 $revisadas++;
                 $pendientes = [];
                 foreach (array_keys(ImagenVariantesService::TAMANOS) as $tamano) {
-                    if (! $variantes->existeVariante($imagen->ruta, $tamano)) {
+                    if ($regenerar || ! $variantes->existeVariante($imagen->ruta, $tamano)) {
                         $pendientes[] = $tamano;
                     }
                 }
@@ -51,14 +53,9 @@ class GenerarVariantesImagenes extends Command
                 }
 
                 try {
-                    $variantes->generarParaRuta($imagen->ruta);
-                    foreach ($pendientes as $tamano) {
-                        if ($variantes->existeVariante($imagen->ruta, $tamano)) {
-                            $generadas++;
-                        } else {
-                            $omitidas++;
-                        }
-                    }
+                    $creadas = $variantes->generarParaRuta($imagen->ruta, $regenerar);
+                    $generadas += $creadas;
+                    $omitidas += count($pendientes) - $creadas;
                 } catch (\Throwable $e) {
                     $errores++;
                     $this->error("Imagen {$imagen->id}: {$e->getMessage()}");
@@ -67,10 +64,10 @@ class GenerarVariantesImagenes extends Command
         }
 
         $this->line("Imágenes revisadas: {$revisadas}");
-        $this->line("Variantes faltantes: {$faltantes}");
+        $this->line(($regenerar ? 'Variantes a regenerar: ' : 'Variantes faltantes: ').$faltantes);
 
         if ($this->option('apply')) {
-            $this->info("Variantes generadas: {$generadas}");
+            $this->info(($regenerar ? 'Variantes regeneradas: ' : 'Variantes generadas: ').$generadas);
             if ($omitidas > 0) {
                 $this->warn("Variantes omitidas (original no procesable o mayor a 25MP): {$omitidas}");
             }

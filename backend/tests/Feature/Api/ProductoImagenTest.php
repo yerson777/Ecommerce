@@ -89,6 +89,26 @@ class ProductoImagenTest extends TestCase
         return new UploadedFile($temp, 'generada.png', 'image/png', null, true);
     }
 
+    private function jpegConExif(int $orientacion, int $ancho = 1200, int $alto = 800): string
+    {
+        $img = imagecreatetruecolor($ancho, $alto);
+        imagefill($img, 0, 0, imagecolorallocate($img, 180, 60, 90));
+        $path = sys_get_temp_dir().DIRECTORY_SEPARATOR.uniqid('exif_', true).'.jpg';
+        imagejpeg($img, $path, 90);
+        imagedestroy($img);
+
+        $jpeg = file_get_contents($path);
+        $tiff = "II\x2A\x00".pack('V', 8);
+        $ifd = pack('v', 1);
+        $ifd .= pack('v', 0x0112).pack('v', 3).pack('V', 1).pack('v', $orientacion)."\x00\x00";
+        $ifd .= pack('V', 0);
+        $app1 = "Exif\x00\x00".$tiff.$ifd;
+        $segmento = "\xFF\xE1".pack('n', strlen($app1) + 2).$app1;
+        file_put_contents($path, "\xFF\xD8".$segmento.substr($jpeg, 2));
+
+        return $path;
+    }
+
     private function crearImagen(Producto $producto, bool $principal = false, int $orden = 1): ProductoImagen
     {
         return ProductoImagen::create([
@@ -135,6 +155,66 @@ class ProductoImagenTest extends TestCase
         foreach (['thumb', 'medium', 'large'] as $tamano) {
             Storage::disk('public')->assertExists($variantes->rutaVariante($imagen->ruta, $tamano));
         }
+    }
+
+    public function test_variante_aplica_orientacion_exif(): void
+    {
+        $ruta = 'productos/orientacion/foto.jpg';
+        $temp = $this->jpegConExif(6);
+        $original = file_get_contents($temp);
+        Storage::disk('public')->put($ruta, $original);
+
+        $variantes = app(\App\Services\ImagenVariantesService::class);
+        $creadas = $variantes->generarParaRuta($ruta);
+
+        $this->assertSame(3, $creadas);
+
+        $thumb = getimagesize(Storage::disk('public')->path($variantes->rutaVariante($ruta, 'thumb')));
+
+        $this->assertSame(600, $thumb[0]);
+        $this->assertGreaterThan($thumb[0], $thumb[1]);
+        $this->assertSame($original, Storage::disk('public')->get($ruta));
+
+        @unlink($temp);
+    }
+
+    public function test_comando_regenerar_variantes(): void
+    {
+        $producto = $this->crearProducto();
+        $ruta = "productos/{$producto->id}/comando.jpg";
+        $temp = $this->jpegConExif(6);
+        Storage::disk('public')->put($ruta, file_get_contents($temp));
+
+        ProductoImagen::create([
+            'producto_id' => $producto->id,
+            'ruta' => $ruta,
+            'nombre_original' => 'comando.jpg',
+            'es_principal' => true,
+            'orden' => 1,
+        ]);
+
+        $variantes = app(\App\Services\ImagenVariantesService::class);
+
+        $this->artisan('imagenes:generar-variantes', ['--regenerar' => true])
+            ->expectsOutputToContain('Variantes a regenerar: 3')
+            ->assertSuccessful();
+
+        Storage::disk('public')->assertMissing($variantes->rutaVariante($ruta, 'thumb'));
+
+        $this->artisan('imagenes:generar-variantes', ['--regenerar' => true, '--apply' => true])
+            ->assertSuccessful();
+
+        $thumb = $variantes->rutaVariante($ruta, 'thumb');
+        Storage::disk('public')->assertExists($thumb);
+
+        Storage::disk('public')->put($thumb, 'obsoleto');
+        $this->artisan('imagenes:generar-variantes', ['--regenerar' => true, '--apply' => true])
+            ->assertSuccessful();
+
+        $this->assertNotSame('obsoleto', Storage::disk('public')->get($thumb));
+        $this->assertSame(file_get_contents($temp), Storage::disk('public')->get($ruta));
+
+        @unlink($temp);
     }
 
     public function test_subir_varias_imagenes(): void
