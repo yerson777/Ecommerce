@@ -267,7 +267,6 @@ export class ProductoFormModalComponent implements OnInit {
 
     peticion.subscribe({
       next: (res) => {
-        this.guardando.set(false);
         if (res.success && res.data) {
           this.toast.success(this.esEdicion ? 'Producto actualizado.' : 'Producto creado.');
 
@@ -276,9 +275,12 @@ export class ProductoFormModalComponent implements OnInit {
           } else if (this.imagenesPendientes().length > 0) {
             this.subirImagenesPendientes(res.data);
           } else {
+            this.guardando.set(false);
             this.limpiarPreviews();
             this.guardado.emit(res.data);
           }
+        } else {
+          this.guardando.set(false);
         }
       },
       error: (err: ApiError) => {
@@ -292,6 +294,7 @@ export class ProductoFormModalComponent implements OnInit {
 
   private trasAgregarOtra(producto: Producto): void {
     const continuar = () => {
+      this.guardando.set(false);
       this.agregado.emit(producto);
       this.reiniciarParaOtra();
     };
@@ -330,6 +333,7 @@ export class ProductoFormModalComponent implements OnInit {
 
     this.imagenesService.subir(producto.id, archivos).subscribe({
       next: (res) => {
+        this.guardando.set(false);
         this.limpiarPreviews();
         if (res.success && res.message) {
           this.toast.success(res.message);
@@ -337,6 +341,7 @@ export class ProductoFormModalComponent implements OnInit {
         this.guardado.emit(producto);
       },
       error: (err) => {
+        this.guardando.set(false);
         this.limpiarPreviews();
         this.toast.error(
           (err.message ?? 'El producto se guardó, pero las fotos no se subieron.') +

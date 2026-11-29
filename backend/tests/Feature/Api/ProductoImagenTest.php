@@ -149,6 +149,8 @@ class ProductoImagenTest extends TestCase
             ->post($uri, ['imagen' => $this->imagenGenerada()])
             ->assertStatus(201);
 
+        defer()->invoke();
+
         $imagen = ProductoImagen::firstOrFail();
         $variantes = app(\App\Services\ImagenVariantesService::class);
 

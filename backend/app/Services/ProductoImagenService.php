@@ -77,11 +77,7 @@ class ProductoImagenService
                     'orden' => $ordenActual,
                 ]);
 
-                try {
-                    $this->variantes->generarParaRuta($ruta);
-                } catch (\Throwable $e) {
-                    report($e);
-                }
+                $this->generarVariantesDespuesDeResponder($ruta);
 
                 $creadas->push($imagen);
             }
@@ -162,11 +158,7 @@ class ProductoImagenService
                 'nombre_original' => $this->nombreOriginal($archivo),
             ]);
 
-            try {
-                $this->variantes->generarParaRuta($nuevaRuta);
-            } catch (\Throwable $e) {
-                report($e);
-            }
+            $this->generarVariantesDespuesDeResponder($nuevaRuta);
 
             $this->variantes->eliminarVariantes($rutaAnterior);
             $this->eliminarArchivoSiExiste($rutaAnterior);
@@ -258,5 +250,16 @@ class ProductoImagenService
         if ($this->almacenamiento()->exists($ruta)) {
             $this->almacenamiento()->delete($ruta);
         }
+    }
+
+    private function generarVariantesDespuesDeResponder(string $ruta): void
+    {
+        defer(function () use ($ruta) {
+            try {
+                $this->variantes->generarParaRuta($ruta);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 }
