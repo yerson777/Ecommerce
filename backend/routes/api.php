@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Admin\ConfiguracionController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DevolucionController;
 use App\Http\Controllers\Api\V1\Admin\EnvioController;
+use App\Http\Controllers\Api\V1\Admin\EventosController;
 use App\Http\Controllers\Api\V1\Admin\ZonaEnvioController;
 use App\Http\Controllers\Api\V1\Admin\GastoController;
 use App\Http\Controllers\Api\V1\Admin\InventarioController;
@@ -61,6 +62,10 @@ Route::get('/ping', fn () => response()->json([
 ]));
 
 Route::group(['prefix' => 'v1'], function () {
+
+    // Canal de eventos liviano (SSE). Autenticación manual por token en
+    // query string porque EventSource no permite headers personalizados.
+    Route::get('/eventos/stream', [EventosController::class, 'stream'])->name('eventos.stream');
 
     /* ====================== STORE (público) ====================== */
     Route::prefix('store')->name('store.')->group(function () {
