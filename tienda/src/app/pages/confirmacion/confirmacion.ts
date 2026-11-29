@@ -24,9 +24,6 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private readonly catalogo = inject(CatalogoService);
   readonly estadoPedido = computed(() => this.order()?.estado ?? 'pendiente');
   readonly pagoCompletado = computed(() => pedidoPagado(this.order()));
-  readonly pagoConfirmado = computed(
-    () => this.estadoPedido() === 'confirmado' || this.estadoPedido() === 'completado',
-  );
   readonly cartel = computed(() =>
     cartelEstadoPedido(this.estadoPedido(), this.pagoCompletado(), 'confirmacion'),
   );
@@ -105,6 +102,9 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success && res.data) {
           this.order.set(res.data);
+          if (!this.debeRefrescar()) {
+            this.refrescoSuscripcion.unsubscribe();
+          }
         }
       },
       error: () => undefined,
@@ -112,12 +112,21 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private iniciarRefresco(): void {
-    if (this.pagoConfirmado() || this.order()?.estado !== 'pendiente') {
+    if (!this.debeRefrescar()) {
       return;
     }
     this.refrescoSuscripcion = interval(30000).subscribe(() => {
+      if (!this.debeRefrescar()) {
+        this.refrescoSuscripcion.unsubscribe();
+        return;
+      }
       this.consultarEstado();
     });
+  }
+
+  private debeRefrescar(): boolean {
+    const estado: string = this.estadoPedido();
+    return estado !== 'completado' && estado !== 'cancelado' && estado !== 'devuelto';
   }
 
   private iniciarListenerVisibilidad(): void {

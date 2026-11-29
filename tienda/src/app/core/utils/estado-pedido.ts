@@ -31,7 +31,9 @@ export function cartelEstadoPedido(
 
   switch (estado) {
     case 'pendiente':
-      return { texto: 'Pedido recibido · Pago en revisión', clase: naranja };
+      return pagado
+        ? { texto: 'Pago confirmado', clase: verde }
+        : { texto: 'Pedido recibido · Pago en revisión', clase: naranja };
     case 'confirmado':
       return pagado
         ? { texto: 'Pago confirmado', clase: verde }

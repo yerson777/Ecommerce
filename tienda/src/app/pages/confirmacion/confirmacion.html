@@ -92,6 +92,11 @@
             <span class="num">1</span>
             <span>Recibimos tu pago. Estamos coordinando la entrega.</span>
           </li>
+        } @else if (estadoPedido() === 'confirmado') {
+          <li>
+            <span class="num">1</span>
+            <span>Tu pedido está confirmado. Te contactaremos por WhatsApp a <strong>{{ pedido.cliente?.telefono }}</strong> para coordinar el pago.</span>
+          </li>
         } @else {
           <li>
             <span class="num">1</span>
