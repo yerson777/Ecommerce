@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
@@ -17,6 +18,7 @@ import {
   ETIQUETA_ESTADO_PAGO_PEDIDO,
   TONO_ESTADO_PAGO_PEDIDO,
 } from '../../core/models/pedido';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { PagosService } from '../../core/services/pagos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -27,7 +29,15 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { RegistroPagoModalComponent } from './registro-pago-modal';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+
+const TIPOS_PAGO = [
+  'pago_registrado',
+  'pago_confirmado',
+  'pago_anulado',
+  'pago_comprobante_adjuntado',
+  'saldo_pendiente',
+];
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 function esEstadoPago(estado: string): estado is EstadoPago {
   return ['pendiente', 'completado', 'anulado', 'reembolsado'].includes(estado);
@@ -88,6 +98,9 @@ export class PagosComponent implements OnInit {
   readonly cargandoPorCobrar = signal(false);
   readonly mostrarPorCobrar = signal(false);
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
+
   private readonly buscar$ = new Subject<string>();
   private buscarSubscription: Subscription | null = null;
 
@@ -95,6 +108,8 @@ export class PagosComponent implements OnInit {
     this.cargarMetodos();
     this.cargar();
     this.cargarPorCobrar();
+
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -186,6 +201,23 @@ export class PagosComponent implements OnInit {
         this.cargandoPorCobrar.set(false);
       },
     });
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) => TIPOS_PAGO.includes(evt.tipo)),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+        if (!this.cargandoPorCobrar()) {
+          this.cargarPorCobrar();
+        }
+      });
   }
 
   exportarExcel(): void {

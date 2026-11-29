@@ -1,7 +1,7 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { interval, debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { interval, debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import {
   ETIQUETA_ESTADO_PEDIDO,
@@ -15,6 +15,7 @@ import {
 import { ETIQUETA_ESTADO_PAGO, EstadoPago, MetodoPagoRef, Pago } from '../../core/models/pago';
 import { Paginated } from '../../core/models/paginated';
 import { PagosService } from '../../core/services/pagos.service';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { PedidosService } from '../../core/services/pedidos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -40,6 +41,15 @@ function esEstadoPago(estado: string): estado is EstadoPagoPedido {
   return ['pendiente', 'parcial', 'pagado', 'cancelado', 'reembolsado'].includes(estado);
 }
 
+const TIPOS_PEDIDO = [
+  'pedido_creado',
+  'pedido_confirmado',
+  'pedido_cancelado',
+  'pedido_completado',
+  'pedido_devuelto',
+  'pedido_estado_cambiado',
+];
+
 @Component({
   imports: [
     FormsModule,
@@ -63,6 +73,7 @@ export class PedidosComponent implements OnInit {
   private readonly pagosService = inject(PagosService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly filtros = signal({
     busqueda: '',
@@ -97,6 +108,8 @@ export class PedidosComponent implements OnInit {
     this.cargarMetodos();
     this.cargar();
     this.aplicarRefrescoAutomatico();
+
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -184,6 +197,20 @@ export class PedidosComponent implements OnInit {
   private aplicarRefrescoAutomatico(): void {
     interval(30000)
       .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) => TIPOS_PEDIDO.includes(evt.tipo)),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe(() => {
         if (!this.cargando()) {
           this.cargar();
