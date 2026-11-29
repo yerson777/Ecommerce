@@ -1,4 +1,4 @@
-<app-modal [title]="'Imágenes — ' + producto().codigo" [width]="'760px'" (closed)="cerrado.emit()">
+<app-modal [title]="'Imágenes — ' + producto().codigo" [width]="'56rem'" (closed)="cerrado.emit()">
   @if (errorBanner()) {
     <div class="error-banner">{{ errorBanner() }}</div>
   }
@@ -49,7 +49,8 @@
         <button
           type="button"
           class="btn btn-ghost btn-icon"
-          title="Mover arriba"
+          title="Subir de posición"
+          aria-label="Subir de posición"
           (click)="subir(i)"
           [disabled]="i === 0"
         >
@@ -58,14 +59,15 @@
         <button
           type="button"
           class="btn btn-ghost btn-icon"
-          title="Mover abajo"
+          title="Bajar de posición"
+          aria-label="Bajar de posición"
           (click)="bajar(i)"
           [disabled]="i >= imagenesOrdenadas().length - 1"
         >
           <app-icon name="arrow-down" [size]="16" />
         </button>
 
-        <label class="btn btn-ghost btn-icon replace-btn" title="Reemplazar archivo" aria-label="Reemplazar archivo">
+        <label class="btn btn-ghost btn-icon replace-btn" title="Reemplazar foto" aria-label="Reemplazar foto">
           @if (reemplazandoId() === imagen.id) {
             …
           } @else {
@@ -74,7 +76,7 @@
           <input type="file" accept="image/*" (change)="onReemplazar(imagen, $event)" [disabled]="reemplazandoId() === imagen.id" />
         </label>
 
-        <button type="button" class="btn btn-ghost btn-icon danger" title="Eliminar" aria-label="Eliminar imagen" (click)="eliminarObjetivo.set(imagen)">
+        <button type="button" class="btn btn-ghost btn-icon danger" title="Eliminar foto" aria-label="Eliminar foto" (click)="eliminarObjetivo.set(imagen)">
           <app-icon name="trash" [size]="16" />
         </button>
       </div>
