@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Events\PedidoCreado;
 use App\Models\Notificacion;
 use App\Services\NotificacionService;
+use Illuminate\Support\Facades\Cache;
 
 class GenerarNotificacionPedidoCreado
 {
@@ -31,5 +32,15 @@ class GenerarNotificacionPedidoCreado
             $pedido->id,
             $pedido->cliente_id,
         );
+
+        // Publica evento público para la tienda (solo tipo e id, sin datos sensibles).
+        Cache::increment('eventos_tienda:contador');
+        Cache::put('eventos_tienda:ultimo', [
+            'tipo' => 'pedido_creado',
+            'pedido_id' => $pedido->id,
+            'numero_pedido' => $pedido->numero_pedido,
+            'estado' => $pedido->estado,
+            'at' => now()->toISOString(),
+        ], 300);
     }
 }

@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { interval, Subscription } from 'rxjs';
+import { interval, Subscription, filter } from 'rxjs';
 import { PedidoPublico } from '../../core/models/pedido';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
+import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
 import { cartelEstadoPedido, pedidoPagado } from '../../core/utils/estado-pedido';
 import { formatearPrecio } from '../../core/utils/precio';
 
@@ -22,6 +24,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   avisos: string[] = [];
 
   private readonly catalogo = inject(CatalogoService);
+  private readonly eventosTienda = inject(EventosTiendaService);
   readonly estadoPedido = computed(() => this.order()?.estado ?? 'pendiente');
   readonly pagoCompletado = computed(() => pedidoPagado(this.order()));
   readonly cartel = computed(() =>
@@ -51,6 +54,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     this.consultarEstado();
     this.iniciarRefresco();
     this.iniciarListenerVisibilidad();
+    this.escucharEventosPedido();
+    this.eventosTienda.conectar();
   }
 
   ngOnDestroy(): void {
@@ -127,6 +132,22 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private debeRefrescar(): boolean {
     const estado: string = this.estadoPedido();
     return estado !== 'completado' && estado !== 'cancelado' && estado !== 'devuelto';
+  }
+
+  private escucharEventosPedido(): void {
+    this.eventosTienda.on()
+      .pipe(
+        filter((evt: EventoTiendaTiempoReal) =>
+          evt.tipo === 'pedido_creado' || evt.tipo === 'pedido_estado_cambiado',
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (!this.debeRefrescar()) {
+          return;
+        }
+        this.consultarEstado();
+      });
   }
 
   private iniciarListenerVisibilidad(): void {

@@ -6,6 +6,7 @@ use App\Events\PedidoEstadoCambiado;
 use App\Models\Notificacion;
 use App\Models\Pedido;
 use App\Services\NotificacionService;
+use Illuminate\Support\Facades\Cache;
 
 class GenerarNotificacionPedidoEstado
 {
@@ -42,5 +43,15 @@ class GenerarNotificacionPedidoEstado
         };
 
         $this->notificaciones->crear($tipo, $mensaje, $pedido->id, $pedido->cliente_id);
+
+        // Publica evento público para la tienda (solo tipo e id, sin datos sensibles).
+        Cache::increment('eventos_tienda:contador');
+        Cache::put('eventos_tienda:ultimo', [
+            'tipo' => 'pedido_estado_cambiado',
+            'pedido_id' => $pedido->id,
+            'numero_pedido' => $pedido->numero_pedido,
+            'estado' => $pedido->estado,
+            'at' => now()->toISOString(),
+        ], 300);
     }
 }
