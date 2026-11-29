@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
@@ -80,6 +80,17 @@ export class ClientesComponent implements OnInit {
   readonly detalleAbierto = signal(false);
   readonly detalleCargando = signal(false);
 
+  readonly paginaPedidos = signal(1);
+  readonly perPagePedidos = signal(5);
+
+  readonly totalPedidos = computed(() => this.detalle()?.pedidos?.length ?? 0);
+  readonly lastPagePedidos = computed(() => Math.ceil(this.totalPedidos() / this.perPagePedidos()));
+  readonly pedidosPaginados = computed(() => {
+    const pedidos = this.detalle()?.pedidos ?? [];
+    const inicio = (this.paginaPedidos() - 1) * this.perPagePedidos();
+    return pedidos.slice(inicio, inicio + this.perPagePedidos());
+  });
+
   readonly modalFormulario = signal<{ abierto: boolean; cliente: Cliente | null }>({
     abierto: false,
     cliente: null,
@@ -99,6 +110,13 @@ export class ClientesComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+
+    effect(() => {
+      const lastPage = this.lastPagePedidos();
+      if (this.paginaPedidos() > lastPage && lastPage >= 1) {
+        this.paginaPedidos.set(lastPage);
+      }
+    }, { allowSignalWrites: true });
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -166,6 +184,10 @@ export class ClientesComponent implements OnInit {
     this.cargar();
   }
 
+  onPaginaPedidos(nueva: number): void {
+    this.paginaPedidos.set(nueva);
+  }
+
   private cargar(): void {
     const f = this.filtros();
 
@@ -196,12 +218,14 @@ export class ClientesComponent implements OnInit {
     this.detalleAbierto.set(true);
     this.detalleCargando.set(true);
     this.detalle.set(null);
+    this.paginaPedidos.set(1);
 
     this.clientesService.detalle(cliente.id).subscribe({
       next: (res) => {
         this.detalleCargando.set(false);
         if (res.success && res.data) {
           this.detalle.set(res.data);
+          this.paginaPedidos.set(1);
         }
       },
       error: (err) => {

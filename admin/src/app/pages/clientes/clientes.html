@@ -306,7 +306,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (pedido of detalle.pedidos ?? []; track pedido.id) {
+                  @for (pedido of pedidosPaginados(); track pedido.id) {
                     @for (item of pedido.items ?? []; track item.id) {
                       <tr>
                         <td class="mono" data-label="Pedido">{{ pedido.numero_pedido }}</td>
@@ -335,6 +335,18 @@
                 </tbody>
               </table>
             </div>
+
+            @if (totalPedidos() > perPagePedidos()) {
+              <div class="footer">
+                <app-paginator
+                  [page]="paginaPedidos()"
+                  [lastPage]="lastPagePedidos()"
+                  [total]="totalPedidos()"
+                  [perPage]="perPagePedidos()"
+                  (pageChange)="onPaginaPedidos($event)"
+                />
+              </div>
+            }
           }
         </div>
 
