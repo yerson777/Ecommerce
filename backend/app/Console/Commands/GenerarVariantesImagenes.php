@@ -27,23 +27,24 @@ class GenerarVariantesImagenes extends Command
         $revisadas = 0;
         $faltantes = 0;
         $generadas = 0;
+        $omitidas = 0;
         $errores = 0;
 
         foreach ($ids->chunk(50) as $chunk) {
             foreach (ProductoImagen::query()->whereIn('id', $chunk)->get() as $imagen) {
                 $revisadas++;
-                $faltan = 0;
+                $pendientes = [];
                 foreach (array_keys(ImagenVariantesService::TAMANOS) as $tamano) {
                     if (! $variantes->existeVariante($imagen->ruta, $tamano)) {
-                        $faltan++;
+                        $pendientes[] = $tamano;
                     }
                 }
 
-                if ($faltan === 0) {
+                if ($pendientes === []) {
                     continue;
                 }
 
-                $faltantes += $faltan;
+                $faltantes += count($pendientes);
 
                 if (! $this->option('apply')) {
                     continue;
@@ -51,7 +52,13 @@ class GenerarVariantesImagenes extends Command
 
                 try {
                     $variantes->generarParaRuta($imagen->ruta);
-                    $generadas += $faltan;
+                    foreach ($pendientes as $tamano) {
+                        if ($variantes->existeVariante($imagen->ruta, $tamano)) {
+                            $generadas++;
+                        } else {
+                            $omitidas++;
+                        }
+                    }
                 } catch (\Throwable $e) {
                     $errores++;
                     $this->error("Imagen {$imagen->id}: {$e->getMessage()}");
@@ -64,6 +71,9 @@ class GenerarVariantesImagenes extends Command
 
         if ($this->option('apply')) {
             $this->info("Variantes generadas: {$generadas}");
+            if ($omitidas > 0) {
+                $this->warn("Variantes omitidas (original no procesable o mayor a 25MP): {$omitidas}");
+            }
             if ($errores > 0) {
                 $this->warn("Errores: {$errores}");
             }
