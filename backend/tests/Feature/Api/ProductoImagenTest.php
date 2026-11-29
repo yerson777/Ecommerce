@@ -77,6 +77,18 @@ class ProductoImagenTest extends TestCase
         return new UploadedFile($temp, 'grande.png', 'image/png', null, true);
     }
 
+    /** Imagen válida para GD (la constante PNG_BYTES no siempre la decodifica imagecreatefromstring). */
+    private function imagenGenerada(int $ancho = 300, int $alto = 400): UploadedFile
+    {
+        $img = imagecreatetruecolor($ancho, $alto);
+        imagefill($img, 0, 0, imagecolorallocate($img, 180, 60, 90));
+        $temp = tempnam(sys_get_temp_dir(), 'img_gen').'.png';
+        imagepng($img, $temp);
+        imagedestroy($img);
+
+        return new UploadedFile($temp, 'generada.png', 'image/png', null, true);
+    }
+
     private function crearImagen(Producto $producto, bool $principal = false, int $orden = 1): ProductoImagen
     {
         return ProductoImagen::create([
@@ -106,6 +118,23 @@ class ProductoImagenTest extends TestCase
         $this->assertSame(1, $imagen->orden);
         $this->assertSame('vestido.png', $imagen->nombre_original);
         Storage::disk('public')->assertExists($imagen->ruta);
+    }
+
+    public function test_subir_imagen_genera_variantes_webp(): void
+    {
+        $producto = $this->crearProducto();
+        $uri = "/api/v1/admin/productos/{$producto->id}/imagenes";
+
+        $this->withHeaders($this->headers())
+            ->post($uri, ['imagen' => $this->imagenGenerada()])
+            ->assertStatus(201);
+
+        $imagen = ProductoImagen::firstOrFail();
+        $variantes = app(\App\Services\ImagenVariantesService::class);
+
+        foreach (['thumb', 'medium', 'large'] as $tamano) {
+            Storage::disk('public')->assertExists($variantes->rutaVariante($imagen->ruta, $tamano));
+        }
     }
 
     public function test_subir_varias_imagenes(): void
@@ -331,6 +360,9 @@ class ProductoImagenTest extends TestCase
         $this->assertCount(2, $imagenes);
         $this->assertTrue($imagenes[0]['es_principal']);
         $this->assertStringContainsString('storage/', $imagenes[0]['url']);
+        $this->assertArrayHasKey('url_thumb', $imagenes[0]);
+        $this->assertArrayHasKey('url_medium', $imagenes[0]);
+        $this->assertArrayHasKey('url_large', $imagenes[0]);
         $this->assertArrayNotHasKey('ruta', $imagenes[0]);
         $this->assertArrayNotHasKey('nombre_original', $imagenes[0]);
     }

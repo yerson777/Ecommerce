@@ -24,6 +24,8 @@ class ProductoImagenService
 {
     protected const DISCO = 'public';
 
+    public function __construct(private readonly ImagenVariantesService $variantes) {}
+
     protected function almacenamiento(): Filesystem
     {
         return Storage::disk(self::DISCO);
@@ -74,6 +76,12 @@ class ProductoImagenService
                     'es_principal' => ! $tienePrincipal && $posicion === 0,
                     'orden' => $ordenActual,
                 ]);
+
+                try {
+                    $this->variantes->generarParaRuta($ruta);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
 
                 $creadas->push($imagen);
             }
@@ -154,6 +162,13 @@ class ProductoImagenService
                 'nombre_original' => $this->nombreOriginal($archivo),
             ]);
 
+            try {
+                $this->variantes->generarParaRuta($nuevaRuta);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            $this->variantes->eliminarVariantes($rutaAnterior);
             $this->eliminarArchivoSiExiste($rutaAnterior);
 
             return $imagen->fresh();
@@ -176,6 +191,7 @@ class ProductoImagenService
             $eraPrincipal = (bool) $imagen->es_principal;
 
             $imagen->delete();
+            $this->variantes->eliminarVariantes($ruta);
             $this->eliminarArchivoSiExiste($ruta);
 
             if ($eraPrincipal) {
@@ -197,6 +213,7 @@ class ProductoImagenService
         $rutas = $producto->imagenes()->pluck('ruta');
 
         foreach ($rutas as $ruta) {
+            $this->variantes->eliminarVariantes($ruta);
             $this->eliminarArchivoSiExiste($ruta);
         }
     }
