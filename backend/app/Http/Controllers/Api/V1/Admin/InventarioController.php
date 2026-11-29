@@ -10,11 +10,13 @@ use App\Http\Requests\V1\Admin\Inventario\VerificarRequest;
 use App\Http\Resources\V1\ProductoResource;
 use App\Http\Resources\V1\ReservaResource;
 use App\Http\Resources\V1\VentaResource;
+use App\Events\ProductoDisponibilidadCambiada;
 use App\Models\Producto;
 use App\Models\ProductoHistorial;
 use App\Services\InventarioService;
 use App\Support\Api;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 
@@ -231,6 +233,16 @@ class InventarioController extends Controller
             $request->input('cliente_id')
         );
 
+        event(new ProductoDisponibilidadCambiada($reserva->producto));
+
+        Cache::increment('eventos_tienda:contador');
+        Cache::put('eventos_tienda:ultimo', [
+            'tipo' => 'producto_disponibilidad_cambiada',
+            'producto_id' => $reserva->producto->id,
+            'estado' => $reserva->producto->estado,
+            'at' => now()->toISOString(),
+        ], 300);
+
         return Api::resource(
             new ReservaResource($reserva->load(['producto'])),
             'Prenda reservada correctamente.',
@@ -241,6 +253,16 @@ class InventarioController extends Controller
     public function liberar(LiberarRequest $request)
     {
         $producto = $this->inventario->liberar($request->integer('producto_id'));
+
+        event(new ProductoDisponibilidadCambiada($producto));
+
+        Cache::increment('eventos_tienda:contador');
+        Cache::put('eventos_tienda:ultimo', [
+            'tipo' => 'producto_disponibilidad_cambiada',
+            'producto_id' => $producto->id,
+            'estado' => $producto->estado,
+            'at' => now()->toISOString(),
+        ], 300);
 
         return Api::resource(
             new ProductoResource(Producto::with(['categoria', 'talla'])->findOrFail($producto->id)),
@@ -256,6 +278,16 @@ class InventarioController extends Controller
             'notas' => $request->input('notas'),
             'pedido_id' => $request->input('pedido_id'),
         ]);
+
+        event(new ProductoDisponibilidadCambiada(Producto::findOrFail($request->integer('producto_id'))));
+
+        Cache::increment('eventos_tienda:contador');
+        Cache::put('eventos_tienda:ultimo', [
+            'tipo' => 'producto_disponibilidad_cambiada',
+            'producto_id' => $request->integer('producto_id'),
+            'estado' => Producto::ESTADO_VENDIDA,
+            'at' => now()->toISOString(),
+        ], 300);
 
         return Api::resource(
             new VentaResource($venta),

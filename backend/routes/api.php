@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\V1\Store\CuponController;
 use App\Http\Controllers\Api\V1\Store\EnvioController as StoreEnvioController;
 use App\Http\Controllers\Api\V1\Store\MetodoPagoController as StoreMetodoPagoController;
 use App\Http\Controllers\Api\V1\Store\OfertaController;
+use App\Http\Controllers\Api\V1\Store\EventosTiendaController;
 use App\Http\Controllers\Api\V1\Store\ProductoController;
 use App\Http\Controllers\Api\V1\Store\TallaController;
 use Illuminate\Http\Request;
@@ -69,6 +70,9 @@ Route::group(['prefix' => 'v1'], function () {
 
     /* ====================== STORE (público) ====================== */
     Route::prefix('store')->name('store.')->group(function () {
+        // Canal de eventos público (SSE) para disponibilidad de prendas.
+        Route::get('/eventos/stream', [EventosTiendaController::class, 'stream'])->name('eventos.stream');
+
         Route::get('/products', [ProductoController::class, 'index'])->name('productos.index');
         Route::get('/products/{id}', [ProductoController::class, 'show'])->name('productos.show');
         Route::get('/products/{id}/related', [ProductoController::class, 'relacionados'])->name('productos.relacionados');

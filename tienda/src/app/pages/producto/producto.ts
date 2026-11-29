@@ -1,9 +1,11 @@
-import { Component, ElementRef, HostListener, OnInit, inject, signal, ViewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, inject, signal, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
+import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
 import { ProductoPublico } from '../../core/models/producto';
 import { formatearPrecio, precioEfectivo, tieneOferta } from '../../core/utils/precio';
 import { imagenPrincipal, imagenPrincipalVariante } from '../../core/utils/producto';
@@ -21,6 +23,8 @@ export class ProductoComponent implements OnInit {
   readonly fotoActiva = signal<string | null>(null);
 
   private readonly cartToast = inject(CartToastService);
+  private readonly eventosTienda = inject(EventosTiendaService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly zoomActivo = signal(false);
   readonly zoomImagenEstilo = signal<Record<string, string>>({});
@@ -54,6 +58,28 @@ export class ProductoComponent implements OnInit {
       this.productoId = id;
       this.cargar();
     });
+
+    this.escucharEventosDisponibilidad();
+  }
+
+  private escucharEventosDisponibilidad(): void {
+    this.eventosTienda.on()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((evt: EventoTiendaTiempoReal) => {
+        if (evt.tipo !== 'producto_disponibilidad_cambiada') {
+          return;
+        }
+        const data = evt.data as { producto_id?: number; estado?: string } | null;
+        if (!data?.producto_id || !data.estado) {
+          return;
+        }
+        if (data.producto_id !== this.productoId) {
+          return;
+        }
+        this.producto.update((p) =>
+          p ? { ...p, estado: data.estado as import('../../core/models/producto').EstadoProducto } : p,
+        );
+      });
   }
 
   readonly formatearPrecio = formatearPrecio;

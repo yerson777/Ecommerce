@@ -1,10 +1,12 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
 import { BannerCarouselService } from '../../core/services/banner-carousel.service';
+import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
 import { MEDIDAS_BANNER } from '../../core/models/banner';
 import { ProductoPublico, CategoriaRef, TallaRef } from '../../core/models/producto';
 import { OfertaPublica } from '../../core/models/oferta';
@@ -28,6 +30,8 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly carrusel = inject(BannerCarouselService);
   readonly medida = MEDIDAS_BANNER.catalogo;
   private readonly cartToast = inject(CartToastService);
+  private readonly eventosTienda = inject(EventosTiendaService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly formatearPrecio = formatearPrecio;
   readonly precioEfectivo = precioEfectivo;
@@ -58,6 +62,26 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     this.cargarFiltros();
     this.carrusel.cargar({ ubicacion: 'catalogo' });
     this.cargar();
+    this.escucharEventosDisponibilidad();
+  }
+
+  private escucharEventosDisponibilidad(): void {
+    this.eventosTienda.on()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((evt: EventoTiendaTiempoReal) => {
+        if (evt.tipo !== 'producto_disponibilidad_cambiada') {
+          return;
+        }
+        const data = evt.data as { producto_id?: number; estado?: string } | null;
+        if (!data?.producto_id || !data.estado) {
+          return;
+        }
+        this.productos.update((lista) =>
+          lista.map((p) =>
+            p.id === data.producto_id ? { ...p, estado: data.estado as import('../../core/models/producto').EstadoProducto } : p,
+          ),
+        );
+      });
   }
 
   /** Lee ?categoria= y ?oferta= (llegan desde los enlaces de los banners). */
