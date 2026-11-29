@@ -365,7 +365,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (venta of detalle.ventas ?? []; track venta.id) {
+                  @for (venta of ventasPaginadas(); track venta.id) {
                     <tr>
                       <td class="mono" data-label="Venta">{{ venta.numero_venta }}</td>
                       <td data-label="Fecha">{{ formatearFecha(venta.fecha_venta) }}</td>
@@ -381,6 +381,18 @@
                 </tbody>
               </table>
             </div>
+
+            @if (totalVentas() > perPageVentas()) {
+              <div class="footer">
+                <app-paginator
+                  [page]="paginaVentas()"
+                  [lastPage]="lastPageVentas()"
+                  [total]="totalVentas()"
+                  [perPage]="perPageVentas()"
+                  (pageChange)="onPaginaVentas($event)"
+                />
+              </div>
+            }
           </div>
         }
 
