@@ -2,7 +2,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { interval } from 'rxjs';
+import { interval, filter, debounceTime } from 'rxjs';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { ReportesService } from '../../core/services/reportes.service';
 import { DashboardResumen, PedidoPorAtender } from '../../core/models/dashboard';
@@ -64,6 +65,7 @@ export class DashboardComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly reportesService = inject(ReportesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly datos = signal<DashboardResumen | null>(null);
   readonly cargando = signal(true);
@@ -85,6 +87,7 @@ export class DashboardComponent implements OnInit {
     this.cargar();
     this.cargarGrafico();
     this.aplicarRefrescoAutomatico();
+    this.escucharEventos();
   }
 
   private aplicarRefrescoAutomatico(): void {
@@ -93,6 +96,23 @@ export class DashboardComponent implements OnInit {
       .subscribe(() => {
         if (!this.cargando()) {
           this.cargar();
+        }
+      });
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) =>
+          evt.tipo.startsWith('pedido_') || evt.tipo.startsWith('pago_'),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+          this.cargarGrafico();
         }
       });
   }

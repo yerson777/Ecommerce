@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,6 +15,7 @@ import {
 } from '../../core/models/venta';
 import { Paginated } from '../../core/models/paginated';
 import { ApiResponse } from '../../core/models/api-response';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
@@ -28,7 +30,7 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { VentaPresencialModalComponent } from './venta-presencial-modal';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 @Component({
   imports: [
@@ -55,6 +57,8 @@ export class VentasComponent implements OnInit {
   private readonly configuracionService = inject(ConfiguracionService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly filtros = signal({
     busqueda: '',
@@ -94,6 +98,7 @@ export class VentasComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -109,6 +114,22 @@ export class VentasComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) =>
+          evt.tipo.startsWith('pedido_') || evt.tipo.startsWith('pago_'),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

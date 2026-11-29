@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 import {
   CategoriaRef,
   CondicionRef,
@@ -16,6 +17,7 @@ import {
 } from '../../core/models/producto';
 import { ApiError } from '../../core/models/api-response';
 import { Paginated } from '../../core/models/paginated';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { ProductosService } from '../../core/services/productos.service';
@@ -67,6 +69,8 @@ export class ProductosComponent implements OnInit {
   private readonly catalogosService = inject(CatalogosService);
   private readonly inventarioService = inject(InventarioService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly filtros = signal({
     busqueda: '',
@@ -106,6 +110,7 @@ export class ProductosComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -121,6 +126,20 @@ export class ProductosComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) => evt.tipo === 'producto_disponibilidad_cambiada'),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import {
@@ -14,6 +15,7 @@ import {
 import { Paginated } from '../../core/models/paginated';
 import { CategoriaGastoRef } from '../../core/models/caja';
 import { MetodoPagoRef } from '../../core/models/pago';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { CajaService } from '../../core/services/caja.service';
 import { PagosService } from '../../core/services/pagos.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -29,7 +31,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card';
 import { IngresoManualModalComponent } from './ingreso-manual-modal';
 import { RegistroGastoModalComponent } from './registro-gasto-modal';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 @Component({
   imports: [
@@ -54,6 +56,8 @@ export class CajaComponent implements OnInit {
   private readonly cajaService = inject(CajaService);
   private readonly pagosService = inject(PagosService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly saldo = signal<SaldoCaja | null>(null);
   readonly saldoPeriodo = signal<SaldoCaja | null>(null);
@@ -88,6 +92,7 @@ export class CajaComponent implements OnInit {
     this.cargarCatalogo();
     this.fechaCierre = new Date().toISOString().slice(0, 10);
     this.cargarTodo();
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -103,6 +108,20 @@ export class CajaComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) => evt.tipo.startsWith('pago_')),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargarTodo();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

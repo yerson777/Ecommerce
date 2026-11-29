@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,6 +15,7 @@ import {
   TallaRef,
   TONO_ESTADO,
 } from '../../core/models/producto';
+import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioFiltros, InventarioService } from '../../core/services/inventario.service';
 import { ProductosService } from '../../core/services/productos.service';
@@ -28,7 +30,7 @@ import { ProgressComponent } from '../../shared/components/progress/progress';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card';
 import { HistorialModalComponent } from '../productos/historial-modal';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 type Pestana = 'resumen' | 'prendas' | 'sin-rotacion';
 
@@ -57,6 +59,8 @@ export class InventarioComponent implements OnInit {
   private readonly catalogosService = inject(CatalogosService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly eventos = inject(EventosService);
 
   readonly pestana = signal<Pestana>('resumen');
 
@@ -113,6 +117,7 @@ export class InventarioComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
+    this.escucharEventos();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -128,6 +133,20 @@ export class InventarioComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharEventos(): void {
+    this.eventos.on()
+      .pipe(
+        filter((evt: EventoTiempoReal) => evt.tipo === 'producto_disponibilidad_cambiada'),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {
