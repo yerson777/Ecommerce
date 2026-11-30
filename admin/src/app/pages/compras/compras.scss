@@ -282,6 +282,34 @@
   margin-bottom: 2px;
 }
 
+.ficha > div > strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.ficha-ancho {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .ficha {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 599px) {
+  .ficha {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .ficha-ancho {
+    grid-column: 1 / -1;
+  }
+}
+
 .section-title {
   margin: 4px 0 0;
   font-size: 16px;
