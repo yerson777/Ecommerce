@@ -401,7 +401,7 @@
         </div>
 
         <div class="detail-grid">
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Cliente</span>
             <span>{{ pedido.cliente?.nombre ?? '—' }}</span>
           </div>
@@ -409,7 +409,7 @@
             <span class="muted-label">Teléfono</span>
             <span>{{ pedido.cliente?.telefono ?? '—' }}</span>
           </div>
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Email</span>
             <span>{{ pedido.cliente?.email ?? '—' }}</span>
           </div>
@@ -417,7 +417,7 @@
             <span class="muted-label">Ciudad / zona</span>
             <span>{{ zonaPrincipal(pedido) }}</span>
           </div>
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Dirección</span>
             <span>{{ pedido.cliente?.direccion ?? '—' }}</span>
           </div>
