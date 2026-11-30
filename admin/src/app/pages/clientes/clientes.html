@@ -206,7 +206,7 @@
         </div>
 
         <div class="detail-grid">
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Dirección</span>
             <div>{{ detalle.direccion ?? '—' }}</div>
           </div>
@@ -229,7 +229,7 @@
             </div>
           }
           @if (whatsapp(detalle)) {
-            <div>
+            <div class="detalle-ancho">
               <span class="muted-label">Contacto</span>
               <div>
                 <a
@@ -246,7 +246,7 @@
         </div>
 
         @if (detalle.bloqueado) {
-          <div class="bloqueo-aviso">
+          <div class="detalle-ancho bloqueo-aviso">
             <span class="muted-label">Motivo del bloqueo</span>
             <div>{{ detalle.motivo_bloqueo ?? 'Sin motivo especificado' }}</div>
           </div>
