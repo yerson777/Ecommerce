@@ -113,6 +113,17 @@ export class ClientesComponent implements OnInit {
     return reservas.slice(inicio, inicio + this.perPageReservas());
   });
 
+  readonly paginaDevoluciones = signal(1);
+  readonly perPageDevoluciones = signal(5);
+
+  readonly totalDevoluciones = computed(() => this.detalle()?.devoluciones?.length ?? 0);
+  readonly lastPageDevoluciones = computed(() => Math.ceil(this.totalDevoluciones() / this.perPageDevoluciones()));
+  readonly devolucionesPaginadas = computed(() => {
+    const devoluciones = this.detalle()?.devoluciones ?? [];
+    const inicio = (this.paginaDevoluciones() - 1) * this.perPageDevoluciones();
+    return devoluciones.slice(inicio, inicio + this.perPageDevoluciones());
+  });
+
   readonly modalFormulario = signal<{ abierto: boolean; cliente: Cliente | null }>({
     abierto: false,
     cliente: null,
@@ -151,6 +162,13 @@ export class ClientesComponent implements OnInit {
       const lastPage = this.lastPageReservas();
       if (this.paginaReservas() > lastPage && lastPage >= 1) {
         this.paginaReservas.set(lastPage);
+      }
+    }, { allowSignalWrites: true });
+
+    effect(() => {
+      const lastPage = this.lastPageDevoluciones();
+      if (this.paginaDevoluciones() > lastPage && lastPage >= 1) {
+        this.paginaDevoluciones.set(lastPage);
       }
     }, { allowSignalWrites: true });
 
@@ -232,6 +250,10 @@ export class ClientesComponent implements OnInit {
     this.paginaReservas.set(nueva);
   }
 
+  onPaginaDevoluciones(nueva: number): void {
+    this.paginaDevoluciones.set(nueva);
+  }
+
   private cargar(): void {
     const f = this.filtros();
 
@@ -265,6 +287,7 @@ export class ClientesComponent implements OnInit {
     this.paginaPedidos.set(1);
     this.paginaVentas.set(1);
     this.paginaReservas.set(1);
+    this.paginaDevoluciones.set(1);
 
     this.clientesService.detalle(cliente.id).subscribe({
       next: (res) => {
@@ -274,6 +297,7 @@ export class ClientesComponent implements OnInit {
           this.paginaPedidos.set(1);
           this.paginaVentas.set(1);
           this.paginaReservas.set(1);
+          this.paginaDevoluciones.set(1);
         }
       },
       error: (err) => {

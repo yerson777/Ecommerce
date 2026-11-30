@@ -458,7 +458,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (devolucion of detalle.devoluciones ?? []; track devolucion.id) {
+                  @for (devolucion of devolucionesPaginadas(); track devolucion.id) {
                     <tr>
                       <td class="mono" data-label="Pedido">{{ devolucion.pedido?.numero_pedido ?? '—' }}</td>
                       <td data-label="Fecha">{{ formatearFecha(devolucion.devuelto_en ?? devolucion.created_at) }}</td>
@@ -474,6 +474,18 @@
                 </tbody>
               </table>
             </div>
+
+            @if (totalDevoluciones() > perPageDevoluciones()) {
+              <div class="footer">
+                <app-paginator
+                  [page]="paginaDevoluciones()"
+                  [lastPage]="lastPageDevoluciones()"
+                  [total]="totalDevoluciones()"
+                  [perPage]="perPageDevoluciones()"
+                  (pageChange)="onPaginaDevoluciones($event)"
+                />
+              </div>
+            }
           </div>
         }
 
