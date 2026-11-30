@@ -1,6 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { interval, debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import {
@@ -104,12 +104,30 @@ export class PedidosComponent implements OnInit {
 
   readonly perPage = 10;
 
+  readonly paginaHistorial = signal(1);
+  readonly perPageHistorial = signal(5);
+
+  readonly totalHistorial = computed(() => this.detalle()?.historial?.length ?? 0);
+  readonly lastPageHistorial = computed(() => Math.ceil(this.totalHistorial() / this.perPageHistorial()));
+  readonly historialPaginado = computed(() => {
+    const historial = this.detalle()?.historial ?? [];
+    const inicio = (this.paginaHistorial() - 1) * this.perPageHistorial();
+    return historial.slice(inicio, inicio + this.perPageHistorial());
+  });
+
   ngOnInit(): void {
     this.cargarMetodos();
     this.cargar();
     this.aplicarRefrescoAutomatico();
 
     this.escucharEventos();
+
+    effect(() => {
+      const lastPage = this.lastPageHistorial();
+      if (this.paginaHistorial() > lastPage && lastPage >= 1) {
+        this.paginaHistorial.set(lastPage);
+      }
+    }, { allowSignalWrites: true });
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -233,6 +251,10 @@ export class PedidosComponent implements OnInit {
     this.cargar();
   }
 
+  onPaginaHistorial(nueva: number): void {
+    this.paginaHistorial.set(nueva);
+  }
+
   private cargar(): void {
     const f = this.filtros();
 
@@ -265,12 +287,14 @@ export class PedidosComponent implements OnInit {
     this.detalleAbierto.set(true);
     this.detalleCargando.set(true);
     this.detalle.set(null);
+    this.paginaHistorial.set(1);
 
     this.pedidosService.detalle(pedido.id).subscribe({
       next: (res) => {
         this.detalleCargando.set(false);
         if (res.success && res.data) {
           this.detalle.set(res.data);
+          this.paginaHistorial.set(1);
         }
       },
       error: (err) => {

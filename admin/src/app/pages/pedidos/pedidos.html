@@ -329,7 +329,7 @@
           <div class="historial">
             <h3 class="subtitle">Historial de cambios</h3>
             <div class="historial-lista">
-              @for (entrada of detalle.historial; track entrada.created_at; let i = $index) {
+              @for (entrada of historialPaginado(); track entrada.created_at; let i = $index) {
                 <div class="historial-item">
                   <span class="historial-fecha">{{ formatearFechaHora(entrada.created_at) }}</span>
                   <div class="historial-cambios">
@@ -349,6 +349,18 @@
                 </div>
               }
             </div>
+
+            @if (totalHistorial() > perPageHistorial()) {
+              <div class="footer">
+                <app-paginator
+                  [page]="paginaHistorial()"
+                  [lastPage]="lastPageHistorial()"
+                  [total]="totalHistorial()"
+                  [perPage]="perPageHistorial()"
+                  (pageChange)="onPaginaHistorial($event)"
+                />
+              </div>
+            }
           </div>
         }
 
