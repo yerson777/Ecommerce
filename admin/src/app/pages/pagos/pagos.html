@@ -248,14 +248,14 @@
             <span class="muted-label">Monto</span>
             <div class="mono">{{ moneda(detalle.monto) }}</div>
           </div>
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Pedido</span>
             <div class="mono">{{ detalle.pedido?.numero_pedido ?? '—' }}</div>
             @if (detalle.pedido?.cliente) {
               <div class="muted small">{{ detalle.pedido!.cliente }}</div>
             }
           </div>
-          <div>
+          <div class="detalle-ancho">
             <span class="muted-label">Comprobante</span>
             @if (detalle.comprobante) {
               <a class="link" (click)="verComprobante(detalle.comprobante!, detalle.id)">
