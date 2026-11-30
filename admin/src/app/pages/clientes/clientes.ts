@@ -86,6 +86,9 @@ export class ClientesComponent implements OnInit {
   readonly paginaVentas = signal(1);
   readonly perPageVentas = signal(5);
 
+  readonly paginaReservas = signal(1);
+  readonly perPageReservas = signal(5);
+
   readonly totalPedidos = computed(() => this.detalle()?.pedidos?.length ?? 0);
   readonly lastPagePedidos = computed(() => Math.ceil(this.totalPedidos() / this.perPagePedidos()));
   readonly pedidosPaginados = computed(() => {
@@ -100,6 +103,14 @@ export class ClientesComponent implements OnInit {
     const ventas = this.detalle()?.ventas ?? [];
     const inicio = (this.paginaVentas() - 1) * this.perPageVentas();
     return ventas.slice(inicio, inicio + this.perPageVentas());
+  });
+
+  readonly totalReservas = computed(() => this.detalle()?.reservas?.length ?? 0);
+  readonly lastPageReservas = computed(() => Math.ceil(this.totalReservas() / this.perPageReservas()));
+  readonly reservasPaginadas = computed(() => {
+    const reservas = this.detalle()?.reservas ?? [];
+    const inicio = (this.paginaReservas() - 1) * this.perPageReservas();
+    return reservas.slice(inicio, inicio + this.perPageReservas());
   });
 
   readonly modalFormulario = signal<{ abierto: boolean; cliente: Cliente | null }>({
@@ -133,6 +144,13 @@ export class ClientesComponent implements OnInit {
       const lastPage = this.lastPageVentas();
       if (this.paginaVentas() > lastPage && lastPage >= 1) {
         this.paginaVentas.set(lastPage);
+      }
+    }, { allowSignalWrites: true });
+
+    effect(() => {
+      const lastPage = this.lastPageReservas();
+      if (this.paginaReservas() > lastPage && lastPage >= 1) {
+        this.paginaReservas.set(lastPage);
       }
     }, { allowSignalWrites: true });
 
@@ -210,6 +228,10 @@ export class ClientesComponent implements OnInit {
     this.paginaVentas.set(nueva);
   }
 
+  onPaginaReservas(nueva: number): void {
+    this.paginaReservas.set(nueva);
+  }
+
   private cargar(): void {
     const f = this.filtros();
 
@@ -242,6 +264,7 @@ export class ClientesComponent implements OnInit {
     this.detalle.set(null);
     this.paginaPedidos.set(1);
     this.paginaVentas.set(1);
+    this.paginaReservas.set(1);
 
     this.clientesService.detalle(cliente.id).subscribe({
       next: (res) => {
@@ -250,6 +273,7 @@ export class ClientesComponent implements OnInit {
           this.detalle.set(res.data);
           this.paginaPedidos.set(1);
           this.paginaVentas.set(1);
+          this.paginaReservas.set(1);
         }
       },
       error: (err) => {

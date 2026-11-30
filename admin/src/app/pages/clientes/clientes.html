@@ -410,7 +410,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (reserva of detalle.reservas ?? []; track reserva.id) {
+                  @for (reserva of reservasPaginadas(); track reserva.id) {
                     <tr>
                       <td data-label="Prenda">
                         <div class="item-nombre">{{ reserva.producto?.nombre ?? 'Prenda' }}</div>
@@ -428,6 +428,18 @@
                 </tbody>
               </table>
             </div>
+
+            @if (totalReservas() > perPageReservas()) {
+              <div class="footer">
+                <app-paginator
+                  [page]="paginaReservas()"
+                  [lastPage]="lastPageReservas()"
+                  [total]="totalReservas()"
+                  [perPage]="perPageReservas()"
+                  (pageChange)="onPaginaReservas($event)"
+                />
+              </div>
+            }
           </div>
         }
 
