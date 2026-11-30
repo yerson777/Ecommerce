@@ -14,7 +14,7 @@
 }
 
 <div class="timeline">
-  @for (registro of registros(); track registro.id) {
+  @for (registro of historialPaginado(); track registro.id) {
     <div class="entry">
       <div class="entry-head">
         <app-badge [tone]="tonoEvento(registro.evento)">{{ registro.evento }}</app-badge>
@@ -36,5 +36,18 @@
       </div>
     </div>
   }
-</div>
+
+  </div>
+
+  @if (totalHistorial() > perPageHistorial()) {
+    <div class="footer">
+      <app-paginator
+        [page]="paginaHistorial()"
+        [lastPage]="lastPageHistorial()"
+        [total]="totalHistorial()"
+        [perPage]="perPageHistorial()"
+        (pageChange)="onPaginaHistorial($event)"
+      />
+    </div>
+  }
 </app-modal>
