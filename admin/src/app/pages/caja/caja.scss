@@ -41,3 +41,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 767px) {
+  .celda-descripcion {
+    .cell-stack {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .cell-stack > div {
+      text-align: left;
+    }
+  }
+}
