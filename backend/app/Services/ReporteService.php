@@ -6,6 +6,7 @@ use App\Models\Cliente;
 use App\Models\Devolucion;
 use App\Models\Gasto;
 use App\Models\MetodoPago;
+use App\Models\Movimiento;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -1112,6 +1113,7 @@ class ReporteService
             'pedidos' => $this->exportarPedidos($periodo, $fechaDesde, $fechaHasta, $filtros),
             'pagos' => $this->exportarPagos($periodo, $fechaDesde, $fechaHasta, $filtros),
             'inventario' => $this->exportarInventario($filtros),
+            'caja' => $this->exportarCaja($filtros['fecha_desde'] ?? null, $filtros['fecha_hasta'] ?? null),
             default => ['headers' => [], 'rows' => []],
         };
     }
@@ -1258,6 +1260,46 @@ class ReporteService
                 $p->estado,
                 $p->publicado ? 'Sí' : 'No',
                 $p->fecha_ingreso?->format('Y-m-d') ?? '',
+            ];
+        })->toArray();
+
+        return compact('headers', 'rows');
+    }
+
+    private function exportarCaja(?string $fechaDesde, ?string $fechaHasta): array
+    {
+        $query = Movimiento::query()
+            ->with(['pago.pedido.cliente', 'pago.venta', 'gasto.categoriaGasto'])
+            ->when($fechaDesde, fn ($q) => $q->whereDate('fecha', '>=', $fechaDesde))
+            ->when($fechaHasta, fn ($q) => $q->whereDate('fecha', '<=', $fechaHasta))
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->get();
+
+        $headers = ['Fecha', 'Tipo', 'Descripción', 'Origen', 'Monto'];
+
+        $rows = $query->map(function ($m) {
+            $tipo = $m->tipo === 'ingreso' ? 'Ingreso' : 'Egreso';
+            $signo = $m->tipo === 'ingreso' ? '+' : '−';
+            $monto = $signo . ' ' . number_format((float) $m->monto, 2, '.', '');
+
+            $origen = match ($m->fuente) {
+                'pago' => 'Pago',
+                'gasto' => 'Gasto',
+                'ajuste' => 'Manual',
+                default => $m->fuente,
+            };
+
+            if ($m->gasto?->categoria) {
+                $origen .= ' (' . $m->gasto->categoria . ')';
+            }
+
+            return [
+                $m->fecha ? Carbon::parse($m->fecha)->format('d/m/Y') : '',
+                $tipo,
+                $m->descripcion ?? '—',
+                $origen,
+                $monto,
             ];
         })->toArray();
 

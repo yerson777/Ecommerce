@@ -68,7 +68,13 @@ export class CajaService extends ApiService {
     return this.get<ApiResponse<any>>(`/v1/admin/caja/cierre-diario${fecha ? `?fecha=${fecha}` : ''}`);
   }
 
-  exportarExcel(): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/v1/admin/reportes/caja`, { responseType: 'blob' }).pipe();
+  exportarExcel(filtros: MovimientoFiltros = {}): Observable<Blob> {
+    return this.http.get(
+      `${this.baseUrl}/v1/admin/reportes/exportar/caja${toQueryString({
+        fecha_desde: filtros.fecha_desde ?? null,
+        fecha_hasta: filtros.fecha_hasta ?? null,
+      })}`,
+      { responseType: 'blob' },
+    );
   }
 }

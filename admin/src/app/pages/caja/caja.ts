@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import {
@@ -363,16 +364,25 @@ export class CajaComponent implements OnInit {
   }
 
   exportarExcel(): void {
-    this.cajaService.exportarExcel().subscribe({
+    this.cajaService.exportarExcel({
+      ...this.filtros(),
+      tipo: this.filtros().tipo || null,
+    }).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `caja_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        a.download = `caja-${new Date().toISOString().slice(0, 10)}.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
       },
-      error: () => this.toast.error('No se pudo exportar a Excel.'),
+      error: (err: unknown) => {
+        let mensaje = 'No se pudo exportar a Excel.';
+        if (err instanceof HttpErrorResponse && err.message) {
+          mensaje = err.message;
+        }
+        this.toast.error(mensaje);
+      },
     });
   }
 
