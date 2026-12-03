@@ -1,7 +1,22 @@
+.historial-contenido {
+  width: 100%;
+  min-width: min(560px, calc(100vw - 3rem));
+  min-height: 220px;
+}
+
 .center {
+  min-height: 220px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 0.6rem;
   padding: 1.5rem 0;
+}
+
+.cargando-texto {
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
 .timeline {

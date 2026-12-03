@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, inject, input, OnInit, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ETIQUETA_ESTADO, Producto, ProductoHistorialEntry } from '../../core/models/producto';
 import { ProductosService } from '../../core/services/productos.service';
@@ -22,6 +22,7 @@ export class HistorialModalComponent implements OnInit {
   readonly cerrado = output<void>();
 
   private readonly productosService = inject(ProductosService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly registros = signal<ProductoHistorialEntry[]>([]);
   readonly cargando = signal(true);
@@ -38,15 +39,17 @@ export class HistorialModalComponent implements OnInit {
     return lista.slice(inicio, inicio + this.perPageHistorial());
   });
 
-  ngOnInit(): void {
-    this.cargar();
-
+  constructor() {
     effect(() => {
       const lastPage = this.lastPageHistorial();
       if (this.paginaHistorial() > lastPage && lastPage >= 1) {
         this.paginaHistorial.set(lastPage);
       }
-    }, { allowSignalWrites: true });
+    });
+  }
+
+  ngOnInit(): void {
+    this.cargar();
   }
 
   cargar(): void {
@@ -59,11 +62,17 @@ export class HistorialModalComponent implements OnInit {
         this.cargando.set(false);
         if (res.success && res.data) {
           this.registros.set(res.data);
+        } else {
+          this.registros.set([]);
+          this.error.set(res.message ?? 'No se pudo cargar el historial.');
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.cargando.set(false);
+        this.registros.set([]);
         this.error.set(err.message ?? 'No se pudo cargar el historial.');
+        this.cdr.markForCheck();
       },
     });
   }
