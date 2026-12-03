@@ -115,19 +115,21 @@ export class PedidosComponent implements OnInit {
     return historial.slice(inicio, inicio + this.perPageHistorial());
   });
 
+  constructor() {
+    effect(() => {
+      const lastPage = this.lastPageHistorial();
+      if (this.paginaHistorial() > lastPage && lastPage >= 1) {
+        this.paginaHistorial.set(lastPage);
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.cargarMetodos();
     this.cargar();
     this.aplicarRefrescoAutomatico();
 
     this.escucharEventos();
-
-    effect(() => {
-      const lastPage = this.lastPageHistorial();
-      if (this.paginaHistorial() > lastPage && lastPage >= 1) {
-        this.paginaHistorial.set(lastPage);
-      }
-    }, { allowSignalWrites: true });
 
     this.buscarSubscription = this.buscar$
       .pipe(

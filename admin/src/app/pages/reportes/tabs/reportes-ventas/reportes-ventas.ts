@@ -1,4 +1,5 @@
 import { effect, Component, inject, input, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../../../core/utils/formato';
 import {
   ComparacionPeriodo,
@@ -46,6 +47,7 @@ export class ReportesVentasComponent {
   readonly cargando = signal(true);
   readonly formatearFecha = formatearFechaCompartida;
   error: string | null = null;
+  private cargaId = 0;
 
   constructor() {
     effect(() => {
@@ -56,83 +58,101 @@ export class ReportesVentasComponent {
 
   cargar(): void {
     const f = this.filtros();
+    const cargaId = ++this.cargaId;
+    let pendientes = 8;
+
+    const finalizar = (): void => {
+      if (cargaId !== this.cargaId) {
+        return;
+      }
+      pendientes -= 1;
+      if (pendientes === 0) {
+        this.cargando.set(false);
+      }
+    };
+
+    const fallo = (err: { message?: string }, mensaje: string): void => {
+      if (cargaId !== this.cargaId) {
+        return;
+      }
+      this.error = err.message ?? mensaje;
+      this.toast.error(err.message ?? mensaje);
+    };
 
     this.cargando.set(true);
     this.error = null;
 
-    this.reportesService.ventasPorPeriodo(f).subscribe({
+    this.reportesService.ventasPorPeriodo(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.ventasPeriodo.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudieron cargar las ventas por período.'),
+      error: (err) => fallo(err, 'No se pudieron cargar las ventas por período.'),
     });
 
-    this.reportesService.productosMasVendidos(f).subscribe({
+    this.reportesService.productosMasVendidos(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.masVendidos.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudieron cargar los productos más vendidos.'),
+      error: (err) => fallo(err, 'No se pudieron cargar los productos más vendidos.'),
     });
 
-    this.reportesService.ventasPorCategoria(f).subscribe({
+    this.reportesService.ventasPorCategoria(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.porCategoria.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudieron cargar las ventas por categoría.'),
+      error: (err) => fallo(err, 'No se pudieron cargar las ventas por categoría.'),
     });
 
-    this.reportesService.ventasPorTalla(f).subscribe({
+    this.reportesService.ventasPorTalla(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.porTalla.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudieron cargar las ventas por talla.'),
+      error: (err) => fallo(err, 'No se pudieron cargar las ventas por talla.'),
     });
 
-    this.reportesService.ventasPorMarca(f).subscribe({
+    this.reportesService.ventasPorMarca(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.porMarca.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudieron cargar las ventas por marca.'),
+      error: (err) => fallo(err, 'No se pudieron cargar las ventas por marca.'),
     });
 
-    this.reportesService.tiempoPromedioVenta(f).subscribe({
+    this.reportesService.tiempoPromedioVenta(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.tiempoVenta.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudo cargar el tiempo promedio de venta.'),
+      error: (err) => fallo(err, 'No se pudo cargar el tiempo promedio de venta.'),
     });
 
-    this.reportesService.comparacion(f).subscribe({
+    this.reportesService.comparacion(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.comparacion.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudo cargar la comparación con el período anterior.'),
+      error: (err) => fallo(err, 'No se pudo cargar la comparación con el período anterior.'),
     });
 
-    this.reportesService.gananciaPorOrigen(f).subscribe({
+    this.reportesService.gananciaPorOrigen(f).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.gananciaOrigen.set(res.data);
         }
       },
-      error: (err) => this.toast.error(err.message ?? 'No se pudo cargar la ganancia por origen.'),
+      error: (err) => fallo(err, 'No se pudo cargar la ganancia por origen.'),
     });
-
-    this.cargando.set(false);
   }
 
   chartVentas(): ChartDato[] {

@@ -141,36 +141,38 @@ export class ClientesComponent implements OnInit {
 
   readonly perPage = 10;
 
-  ngOnInit(): void {
-    this.cargar();
-
+  constructor() {
     effect(() => {
       const lastPage = this.lastPagePedidos();
       if (this.paginaPedidos() > lastPage && lastPage >= 1) {
         this.paginaPedidos.set(lastPage);
       }
-    }, { allowSignalWrites: true });
+    });
 
     effect(() => {
       const lastPage = this.lastPageVentas();
       if (this.paginaVentas() > lastPage && lastPage >= 1) {
         this.paginaVentas.set(lastPage);
       }
-    }, { allowSignalWrites: true });
+    });
 
     effect(() => {
       const lastPage = this.lastPageReservas();
       if (this.paginaReservas() > lastPage && lastPage >= 1) {
         this.paginaReservas.set(lastPage);
       }
-    }, { allowSignalWrites: true });
+    });
 
     effect(() => {
       const lastPage = this.lastPageDevoluciones();
       if (this.paginaDevoluciones() > lastPage && lastPage >= 1) {
         this.paginaDevoluciones.set(lastPage);
       }
-    }, { allowSignalWrites: true });
+    });
+  }
+
+  ngOnInit(): void {
+    this.cargar();
 
     this.buscarSubscription = this.buscar$
       .pipe(
