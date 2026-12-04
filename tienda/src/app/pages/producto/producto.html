@@ -143,22 +143,44 @@
           <button
             type="button"
             class="rel-flecha rel-flecha--izq"
+            *ngIf="hayDesbordeRelacionados()"
             [disabled]="flechasRelacionados().alInicio"
             [style.top.px]="alturaMediaRelacionados()"
-            aria-label="Productos anteriores"
+            aria-label="Anterior"
             (click)="desplazarRelacionados(-1)"
           >
-            ←
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
           </button>
           <button
             type="button"
             class="rel-flecha rel-flecha--der"
+            *ngIf="hayDesbordeRelacionados()"
             [disabled]="flechasRelacionados().alFinal"
             [style.top.px]="alturaMediaRelacionados()"
-            aria-label="Más productos"
+            aria-label="Siguiente"
             (click)="desplazarRelacionados(1)"
           >
-            →
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
           </button>
         </div>
       </section>

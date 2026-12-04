@@ -31,6 +31,7 @@ export class ProductoComponent implements OnInit {
 
   readonly relacionados = signal<ProductoPublico[]>([]);
   readonly flechasRelacionados = signal({ alInicio: true, alFinal: false });
+  readonly hayDesbordeRelacionados = signal(false);
   readonly alturaMediaRelacionados = signal(0);
 
   @ViewChild('zoomOrigen', { static: false })
@@ -111,6 +112,7 @@ export class ProductoComponent implements OnInit {
     this.error.set(null);
     this.relacionados.set([]);
     this.flechasRelacionados.set({ alInicio: true, alFinal: false });
+    this.hayDesbordeRelacionados.set(false);
     this.catalogo.detalle(this.productoId).subscribe({
       next: (res) => {
         const producto = res.data;
@@ -153,9 +155,7 @@ export class ProductoComponent implements OnInit {
     if (!pista) {
       return;
     }
-    const tarjeta = pista.querySelector<HTMLElement>('.rel-card');
-    const paso = (tarjeta?.offsetWidth ?? 240) + 16;
-    pista.scrollBy({ left: direccion * paso, behavior: 'smooth' });
+    pista.scrollBy({ left: direccion * pista.clientWidth, behavior: 'smooth' });
   }
 
   actualizarFlechasRelacionados(): void {
@@ -164,15 +164,16 @@ export class ProductoComponent implements OnInit {
       return;
     }
     const limite = 1;
+    this.hayDesbordeRelacionados.set(pista.scrollWidth > pista.clientWidth + limite);
     this.flechasRelacionados.set({
       alInicio: pista.scrollLeft <= limite,
       alFinal: pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - limite,
     });
 
-    // Centra las flechas en la mitad de las fotos (borde lateral) y no en la tarjeta completa.
-    const foto = pista.querySelector<HTMLElement>('.rel-foto-wrap');
-    if (foto) {
-      this.alturaMediaRelacionados.set(Math.max(0, Math.round(foto.offsetHeight / 2)));
+    // Centra las flechas verticalmente en la tarjeta sin tapar el texto.
+    const tarjeta = pista.querySelector<HTMLElement>('.rel-card');
+    if (tarjeta) {
+      this.alturaMediaRelacionados.set(Math.max(0, Math.round(tarjeta.offsetHeight / 2)));
     }
   }
 
