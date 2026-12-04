@@ -8,7 +8,7 @@
       </p>
     </div>
 
-    <div class="carrusel" *ngIf="carrusel.banners().length > 0" [style.aspect-ratio]="medida.aspecto">
+    <div class="carrusel carrusel--catalogo" *ngIf="carrusel.banners().length > 0">
       <div
         class="carrusel-pista"
         [style.transform]="'translateX(-' + carrusel.activo() * 100 + '%)'"
@@ -19,6 +19,11 @@
           [class.carrusel-slide--enlace]="!!banner.enlace"
           (click)="carrusel.abrir(banner)"
         >
+          <div
+            class="carrusel-fondo"
+            [style.background-image]="'url(' + (banner.url_movil ?? banner.url) + ')'"
+            aria-hidden="true"
+          ></div>
           <picture>
             <source media="(max-width: 640px)" [srcset]="banner.url_movil ?? banner.url" />
             <img class="carrusel-img" [src]="banner.url" [alt]="banner.titulo ?? 'Banner'" />
