@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { interval, Subject, Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
