@@ -1,12 +1,14 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { BannerPublico, UbicacionBanner } from '../models/banner';
 import { CatalogoService } from './catalogo.service';
 
 const INTERVALO_MS = 5000;
+const INTERVALO_REFRESCO_MS = 60000;
 
 @Injectable()
-export class BannerCarouselService {
+export class BannerCarouselService implements OnDestroy {
   private readonly catalogo = inject(CatalogoService);
   private readonly router = inject(Router);
 
@@ -15,18 +17,26 @@ export class BannerCarouselService {
 
   private autoplay?: ReturnType<typeof setInterval>;
   private autoplayPermitido = true;
+  private refresco?: ReturnType<typeof setInterval>;
+  private solicitud?: Subscription;
+  private ubicacion?: UbicacionBanner;
+  private escuchandoVisibilidad = false;
+
+  private readonly alCambiarVisibilidad = (): void => {
+    if (document.visibilityState === 'visible') {
+      this.refrescar();
+      this.iniciarRefresco();
+      return;
+    }
+    this.detenerRefresco();
+  };
 
   cargar(opciones: { autoplayPermitido?: boolean; ubicacion?: UbicacionBanner } = {}): void {
     this.autoplayPermitido = opciones.autoplayPermitido ?? true;
-    this.catalogo.banners(opciones.ubicacion).subscribe({
-      next: (res) => {
-        this.banners.set(res.data ?? []);
-        this.activo.set(0);
-        if (this.autoplayPermitido) {
-          this.iniciarAutoplay();
-        }
-      },
-    });
+    this.ubicacion = opciones.ubicacion;
+    this.escucharVisibilidad();
+    this.iniciarRefresco();
+    this.solicitarBanners(true);
   }
 
   ir(indice: number): void {
@@ -59,6 +69,99 @@ export class BannerCarouselService {
 
   destruir(): void {
     this.detenerAutoplay();
+    this.detenerRefresco();
+    if (this.escuchandoVisibilidad) {
+      document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
+      this.escuchandoVisibilidad = false;
+    }
+    this.solicitud?.unsubscribe();
+    this.solicitud = undefined;
+  }
+
+  ngOnDestroy(): void {
+    this.destruir();
+  }
+
+  private solicitarBanners(inicial: boolean): void {
+    this.solicitud?.unsubscribe();
+    this.solicitud = this.catalogo.banners(this.ubicacion).subscribe({
+      next: (res) => {
+        const nuevos = res.data ?? [];
+        if (inicial) {
+          this.banners.set(nuevos);
+          this.activo.set(0);
+          if (this.autoplayPermitido) {
+            this.iniciarAutoplay();
+          }
+          return;
+        }
+        this.actualizarBanners(nuevos);
+      },
+      error: () => undefined,
+    });
+  }
+
+  private refrescar(): void {
+    this.solicitarBanners(false);
+  }
+
+  private actualizarBanners(nuevos: BannerPublico[]): void {
+    const actuales = this.banners();
+    if (this.sonIguales(actuales, nuevos)) {
+      return;
+    }
+    const bannerActivo = actuales[this.activo()];
+    const indiceActivo = bannerActivo
+      ? nuevos.findIndex((banner) => banner.id === bannerActivo.id)
+      : -1;
+    this.banners.set(nuevos);
+    this.activo.set(indiceActivo >= 0 ? indiceActivo : 0);
+    if (!this.autoplayPermitido || nuevos.length < 2) {
+      this.detenerAutoplay();
+      return;
+    }
+    if (!this.autoplay) {
+      this.iniciarAutoplay();
+    }
+  }
+
+  private sonIguales(actuales: BannerPublico[], nuevos: BannerPublico[]): boolean {
+    if (actuales.length !== nuevos.length) {
+      return false;
+    }
+    return actuales.every((actual, indice) => {
+      const nuevo = nuevos[indice];
+      return actual.id === nuevo.id
+        && actual.url === nuevo.url
+        && actual.url_movil === nuevo.url_movil
+        && actual.titulo === nuevo.titulo
+        && actual.subtitulo === nuevo.subtitulo
+        && actual.enlace === nuevo.enlace
+        && actual.orden === nuevo.orden;
+    });
+  }
+
+  private escucharVisibilidad(): void {
+    if (this.escuchandoVisibilidad) {
+      return;
+    }
+    document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+    this.escuchandoVisibilidad = true;
+  }
+
+  private iniciarRefresco(): void {
+    this.detenerRefresco();
+    if (document.visibilityState !== 'visible') {
+      return;
+    }
+    this.refresco = setInterval(() => this.refrescar(), INTERVALO_REFRESCO_MS);
+  }
+
+  private detenerRefresco(): void {
+    if (this.refresco) {
+      clearInterval(this.refresco);
+      this.refresco = undefined;
+    }
   }
 
   private avanzar(): void {
