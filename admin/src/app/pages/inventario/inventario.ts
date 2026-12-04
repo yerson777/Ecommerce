@@ -159,7 +159,6 @@ export class InventarioComponent implements OnInit {
   private ejecutarBusqueda(texto: string): import('rxjs').Observable<any> {
     this.cargandoListado.set(true);
     this.pagina.set(1);
-    const f = this.filtros();
     return this.inventarioService.listado({
       ...this.filtrosServicio(),
       busqueda: texto || undefined,

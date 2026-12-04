@@ -219,7 +219,6 @@ export class RegistroPagoModalComponent implements OnInit {
 
   nombrePedido(pedido: Pedido): string {
     const total = this.moneda(pedido.total);
-    const pagado = this.moneda(pedido.total_pagado);
     return `${pedido.numero_pedido} · ${pedido.cliente?.nombre ?? 'Sin cliente'} · Total ${total}`;
   }
 
