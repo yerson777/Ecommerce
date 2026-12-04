@@ -269,3 +269,26 @@ tr.dragging {
 .resultado-item:hover {
   background: var(--bg);
 }
+
+@media (max-width: 767px) {
+  :host :is(.table-wrap, .report-table-wrap) > .table > tbody > tr > td.banner-texto-cell {
+    display: block;
+    text-align: left;
+  }
+
+  :host :is(.table-wrap, .report-table-wrap) > .table > tbody > tr > td.banner-texto-cell::before {
+    display: block;
+    flex: none;
+    max-width: none;
+    margin-bottom: 4px;
+  }
+
+  :host :is(.table-wrap, .report-table-wrap) > .table > tbody > tr > td.banner-texto-cell > * {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}

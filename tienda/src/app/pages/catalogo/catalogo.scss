@@ -83,22 +83,39 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  align-items: flex-start;
   gap: 0.25rem;
-  padding: 1.5rem;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 55%);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  padding-bottom: clamp(2rem, 5vw, 2.75rem);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.55) 58%,
+    rgba(0, 0, 0, 0) 80%
+  );
   color: #fff;
   pointer-events: none;
 }
 
 .carrusel-titulo {
+  width: 100%;
+  max-width: 34rem;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .carrusel-subtitulo {
-  font-size: clamp(0.85rem, 1.6vw, 1.05rem);
-  opacity: 0.92;
+  width: 100%;
+  max-width: 34rem;
+  font-size: clamp(0.875rem, 1.4vw, 1rem);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .carrusel-flecha {
@@ -159,7 +176,7 @@
 
 @media (max-width: 600px) {
   .carrusel-overlay {
-    padding: 1rem;
+    padding: 1rem 1rem 2rem;
   }
 
   .carrusel-flecha {

@@ -58,11 +58,11 @@ export class BannersService extends ApiService {
   }
 
   private agregarDatos(formData: FormData, datos: BannerPayload): void {
-    if (datos.titulo !== null && datos.titulo !== undefined) {
-      formData.append('titulo', datos.titulo);
+    if (datos.titulo !== undefined) {
+      formData.append('titulo', datos.titulo ?? '');
     }
-    if (datos.subtitulo !== null && datos.subtitulo !== undefined) {
-      formData.append('subtitulo', datos.subtitulo);
+    if (datos.subtitulo !== undefined) {
+      formData.append('subtitulo', datos.subtitulo ?? '');
     }
     if (datos.enlace_tipo !== undefined && datos.enlace_tipo !== null) {
       formData.append('enlace_tipo', datos.enlace_tipo);
