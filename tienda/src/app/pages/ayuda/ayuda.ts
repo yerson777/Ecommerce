@@ -24,9 +24,9 @@ export class AyudaComponent {
         'Trabajamos con moda coreana y americana, seleccionada pieza por pieza. Por eso cada modelo es único o de tirada muy corta y tiene stock limitado.',
     },
     {
-      pregunta: '¿Cómo sé si mi talle está disponible?',
+      pregunta: '¿Cómo sé si mi talla está disponible?',
       respuesta:
-        'En la ficha de cada producto indicamos el talle disponible. Si tu talle no aparece, podés escribirnos y te avisamos cuando ingrese algo similar.',
+        'En la ficha de cada producto indicamos el talla disponible. Si tu talla no aparece, podés escribirnos y te avisamos cuando ingrese algo similar.',
     },
     {
       pregunta: '¿Puedo reservar una prenda?',

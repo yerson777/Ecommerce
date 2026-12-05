@@ -184,7 +184,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
     const detalle = (pedido.items ?? [])
       .map((item) => {
-        const talle = item.producto_talla ? ` · Talle ${item.producto_talla}` : '';
+        const talle = item.producto_talla ? ` · Talla ${item.producto_talla}` : '';
         return `  \u{1F6CD}\u{FE0F} ${item.producto_nombre}${talle} — ${formatearPrecio(item.precio_unitario)}`;
       })
       .join('\n');

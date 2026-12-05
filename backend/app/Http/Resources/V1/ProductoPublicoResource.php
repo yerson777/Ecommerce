@@ -21,6 +21,7 @@ class ProductoPublicoResource extends JsonResource
             'nombre' => $this->nombre,
             'color' => $this->color,
             'descripcion' => $this->descripcion,
+            'medidas' => $this->medidas,
             'precio' => $this->precio,
             'precio_oferta' => $oferta ? number_format($oferta['precio_final'], 2, '.', '') : null,
             'descuento_porcentaje' => $oferta['porcentaje'] ?? null,

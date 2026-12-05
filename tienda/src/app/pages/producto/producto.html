@@ -49,9 +49,16 @@
           <span class="badge badge-neutral codigo-prenda">{{ producto.codigo }}</span>
           <h1 class="detalle-nombre">{{ producto.nombre }}</h1>
           <p class="detalle-caracteristicas">
-            <span class="detalle-chip" *ngIf="producto.talla?.nombre">Talle {{ producto.talla?.nombre }}</span>
+            <span class="detalle-chip" *ngIf="producto.talla?.nombre">Talla {{ producto.talla?.nombre }}</span>
             <span class="detalle-chip" *ngIf="producto.color">{{ producto.color }}</span>
             <span class="detalle-chip" *ngIf="producto.categoria?.nombre">{{ producto.categoria?.nombre }}</span>
+          </p>
+          <p class="detalle-medidas" *ngIf="producto.medidas">
+            <span class="detalle-medidas-titulo">
+              <svg class="detalle-medidas-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h.01"/><path d="M19 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-5l-4 4-4-4H5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              Medidas
+            </span>
+            <span class="detalle-medidas-texto">{{ producto.medidas.split(',').map((m) => m.trim()).join(' · ') }}</span>
           </p>
           <div class="detalle-precio" *ngIf="tieneOferta(producto)">
             <span class="precio-tachado">{{ formatearPrecio(producto.precio) }}</span>

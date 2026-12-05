@@ -169,7 +169,7 @@
             <div class="producto-nombre">{{ producto.nombre }}</div>
             <div class="producto-meta">
               {{ producto.codigo }}
-              <span *ngIf="producto.talla?.nombre"> · Talle {{ producto.talla?.nombre }}</span>
+              <span *ngIf="producto.talla?.nombre"> · Talla {{ producto.talla?.nombre }}</span>
               <span *ngIf="producto.color"> · {{ producto.color }}</span>
             </div>
             <div class="producto-precio" *ngIf="tieneOferta(producto)">

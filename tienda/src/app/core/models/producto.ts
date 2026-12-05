@@ -27,6 +27,7 @@ export interface ProductoPublico {
   nombre: string;
   color: string | null;
   descripcion: string | null;
+  medidas: string | null;
   precio: string;
   precio_oferta: string | null;
   descuento_porcentaje: number | null;
