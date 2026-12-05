@@ -5,25 +5,28 @@
 
       <div class="detalle">
         <div class="galeria">
-          <div
-            #zoomOrigen
-            class="zoom-origen"
-            [class.zoom-origen--activo]="zoomActivo()"
-            (pointerenter)="onZoomEntrar($event)"
-            (pointermove)="onZoomMover($event)"
-            (pointerleave)="onZoomSalir()"
-            (pointercancel)="onZoomSalir()"
-          >
-            <img
+          <div class="zoom-origen">
+            <div
               *ngIf="fotoActiva()"
-              class="foto-grande"
-              [class.foto-grande--zoom]="zoomActivo()"
-              [ngStyle]="zoomActivo() ? zoomImagenEstilo() : null"
-              [src]="fotoGrandeUrl() ?? fotoActiva()"
-              [alt]="producto.nombre"
-              fetchpriority="high"
-              decoding="async"
-            />
+              #zoomOrigen
+              class="zoom-marco"
+              [class.zoom-origen--activo]="zoomActivo()"
+              (pointerenter)="onZoomEntrar($event)"
+              (pointermove)="onZoomMover($event)"
+              (pointerleave)="onZoomSalir()"
+              (pointercancel)="onZoomSalir()"
+            >
+              <img
+                class="foto-grande"
+                [class.foto-grande--zoom]="zoomActivo()"
+                [ngStyle]="zoomActivo() ? zoomImagenEstilo() : null"
+                [src]="fotoGrandeUrl() ?? fotoActiva()"
+                [alt]="producto.nombre"
+                fetchpriority="high"
+                decoding="async"
+                (load)="onFotoCargada($event)"
+              />
+            </div>
             <div
               *ngIf="!fotoActiva()"
               class="foto-grande foto-grande--empty"

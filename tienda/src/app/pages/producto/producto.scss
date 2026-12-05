@@ -26,13 +26,22 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
+  padding: 0;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--primary-soft);
+  background: var(--bg);
+}
+
+.zoom-marco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .zoom-origen {
+  .zoom-marco {
     cursor: zoom-in;
   }
 
@@ -54,6 +63,10 @@
     will-change: transform;
     backface-visibility: hidden;
   }
+
+  .zoom-origen--activo .foto-grande {
+    transition: none;
+  }
 }
 
 .foto-grande {
@@ -61,8 +74,9 @@
   height: 100%;
   object-fit: cover;
   border-radius: var(--radius);
-  background: var(--primary-soft);
+  background: transparent;
   display: block;
+  transition: transform 0.18s ease, transform-origin 0.18s ease;
 }
 
 .foto-grande--empty {
@@ -462,6 +476,13 @@
   .detalle .galeria .zoom-origen {
     flex: 1;
     min-width: 0;
+    max-height: 500px;
+    margin: 0 auto;
+  }
+
+  .detalle .galeria .foto-grande {
+    object-fit: contain;
+    object-position: center;
   }
 
   .detalle .galeria .miniaturas {
@@ -510,5 +531,34 @@
     height: 100%;
     object-fit: contain;
     display: block;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 601px) {
+  .detalle .galeria .zoom-origen--activo .foto-grande {
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 601px) {
+  .detalle .galeria .zoom-origen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .detalle .galeria .zoom-marco {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    max-height: 500px;
+    margin: 0 auto;
+  }
+
+  .detalle .galeria .zoom-marco .foto-grande {
+    object-fit: cover;
+    object-position: center top;
   }
 }

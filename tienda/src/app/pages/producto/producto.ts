@@ -207,6 +207,7 @@ export class ProductoComponent implements OnInit {
       return;
     }
     this.zoomActivo.set(true);
+    this.onZoomMover(evento);
   }
 
   onZoomMover(evento: PointerEvent): void {
@@ -237,6 +238,15 @@ export class ProductoComponent implements OnInit {
   onZoomSalir(): void {
     this.zoomActivo.set(false);
     this.zoomImagenEstilo.set({});
+  }
+
+  onFotoCargada(evento: Event): void {
+    const imagen = evento.target as HTMLImageElement;
+    if (!imagen.naturalWidth || !imagen.naturalHeight) {
+      return;
+    }
+    const marco = imagen.closest('.zoom-marco') as HTMLElement | null;
+    marco?.style.setProperty('--foto-ratio', `${imagen.naturalWidth / imagen.naturalHeight}`);
   }
 
   private acotar(valor: number, minimo: number, maximo: number): number {
