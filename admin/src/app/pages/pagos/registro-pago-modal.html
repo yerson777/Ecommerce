@@ -15,6 +15,7 @@
           placeholder="Nº de pedido o cliente…"
           (keyup.enter)="buscarPedidos()"
           [disabled]="!!seleccionado"
+          autocomplete="off"
         />
         @if (!seleccionado) {
           <button type="button" class="btn btn-ghost" (click)="buscarPedidos()" [disabled]="buscando()">
@@ -142,14 +143,15 @@
 
       <div class="field">
         <label>Referencia</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="referencia"
-          name="referencia"
-          maxlength="191"
-          placeholder="Nº de transferencia, voucher…"
-        />
+          <input
+            class="input"
+            type="text"
+            [(ngModel)]="referencia"
+            name="referencia"
+            maxlength="191"
+            placeholder="Nº de transferencia, voucher…"
+            autocomplete="off"
+          />
       </div>
 
       <div class="field field-full">

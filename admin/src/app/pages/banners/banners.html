@@ -188,12 +188,12 @@
       <div class="form-grid">
         <div class="field">
           <label>Título</label>
-          <input class="input" type="text" maxlength="120" placeholder="Nueva colección" [(ngModel)]="form.titulo" />
+          <input class="input" type="text" maxlength="120" placeholder="Nueva colección" [(ngModel)]="form.titulo" autocomplete="off" />
         </div>
 
         <div class="field">
           <label>Subtítulo</label>
-          <input class="input" type="text" maxlength="200" placeholder="Prendas únicas, elegidas para vos" [(ngModel)]="form.subtitulo" />
+          <input class="input" type="text" maxlength="200" placeholder="Prendas únicas, elegidas para vos" [(ngModel)]="form.subtitulo" autocomplete="off" />
         </div>
 
         <div class="field field-full">
@@ -246,6 +246,7 @@
                 placeholder="Buscar prenda por código o nombre…"
                 [(ngModel)]="busquedaProducto"
                 (input)="buscarProductoDestino()"
+                autocomplete="off"
               />
               @if (buscandoProducto()) {
                 <span class="muted-hint">Buscando…</span>

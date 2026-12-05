@@ -158,6 +158,7 @@
             type="text"
             placeholder="Ej: Liquidación de verano"
             [(ngModel)]="form.nombre"
+            autocomplete="off"
           />
         </div>
 
@@ -222,6 +223,7 @@
               placeholder="Código o nombre…"
               [(ngModel)]="busquedaPrendas"
               (input)="buscarPrendas()"
+              autocomplete="off"
             />
             @if (buscandoPrendas()) {
               <span class="hint muted">Buscando…</span>

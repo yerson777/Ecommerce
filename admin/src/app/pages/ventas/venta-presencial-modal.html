@@ -57,6 +57,7 @@
           name="busqueda"
           placeholder="Código o nombre…"
           (keyup.enter)="buscarPrendas()"
+          autocomplete="off"
         />
         <button type="button" class="btn btn-ghost" (click)="buscarPrendas()" [disabled]="buscando()">
           {{ buscando() ? 'Buscando…' : 'Buscar' }}
@@ -107,15 +108,16 @@
     <div class="form-grid">
       <div class="field">
         <label>Cupón</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="cupon"
-          name="cupon"
-          maxlength="30"
-          placeholder="Código de cupón"
-          (ngModelChange)="onCuponCambio()"
-        />
+          <input
+            class="input"
+            type="text"
+            [(ngModel)]="cupon"
+            name="cupon"
+            maxlength="30"
+            placeholder="Código de cupón"
+            (ngModelChange)="onCuponCambio()"
+            autocomplete="off"
+          />
         @if (errorDe('cupon_codigo')) {
           <span class="field-error">{{ errorDe('cupon_codigo') }}</span>
         }
@@ -158,14 +160,15 @@
 
       <div class="field">
         <label>Referencia</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="referencia"
-          name="referencia"
-          maxlength="120"
-          placeholder="Nº de transferencia, voucher…"
-        />
+          <input
+            class="input"
+            type="text"
+            [(ngModel)]="referencia"
+            name="referencia"
+            maxlength="191"
+            placeholder="Nº de transferencia, voucher…"
+            autocomplete="off"
+          />
       </div>
     </div>
 

@@ -17,10 +17,11 @@
         <input
           class="input"
           type="text"
-          placeholder="Número o cliente…"
+          placeholder="Nº de venta, pedido o cliente…"
           [(ngModel)]="filtros().busqueda"
           (keyup.enter)="onBuscar()"
           (keyup)="onTextoBusqueda()"
+          autocomplete="off"
         />
       </div>
 

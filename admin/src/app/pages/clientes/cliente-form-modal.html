@@ -11,7 +11,7 @@
     <div class="form-grid">
       <div class="field field-full">
         <label>Nombre *</label>
-        <input class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" />
+        <input class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" autocomplete="off" />
         @if (errorDe('nombre')) {
           <span class="field-error">{{ errorDe('nombre') }}</span>
         }
@@ -35,12 +35,12 @@
 
       <div class="field">
         <label>Ciudad</label>
-        <input class="input" type="text" [(ngModel)]="forma.ciudad" name="ciudad" maxlength="150" />
+        <input class="input" type="text" [(ngModel)]="forma.ciudad" name="ciudad" maxlength="150" autocomplete="off" />
       </div>
 
       <div class="field">
         <label>Dirección</label>
-        <input class="input" type="text" [(ngModel)]="forma.direccion" name="direccion" />
+        <input class="input" type="text" [(ngModel)]="forma.direccion" name="direccion" autocomplete="off" />
       </div>
 
       <div class="field field-full">
@@ -56,14 +56,15 @@
       @if (forma.bloqueado) {
         <div class="field field-full">
           <label>Motivo del bloqueo</label>
-          <input
-            class="input"
-            type="text"
-            [(ngModel)]="forma.motivo_bloqueo"
-            name="motivo_bloqueo"
-            maxlength="255"
-            placeholder="Por qué se bloquea (solo visible para administrador)"
-          />
+            <input
+              class="input"
+              type="text"
+              [(ngModel)]="forma.motivo_bloqueo"
+              name="motivo_bloqueo"
+              maxlength="255"
+              placeholder="Por qué se bloquea (solo visible para administrador)"
+              autocomplete="off"
+            />
         </div>
       }
 

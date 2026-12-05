@@ -211,11 +211,11 @@
       <div class="config-form">
         <div class="field grow">
           <label>Nombre de la zona</label>
-          <input class="input" type="text" [(ngModel)]="zonaForm.nombre" placeholder="Ej. Cochabamba - Centro" />
+          <input class="input" type="text" [(ngModel)]="zonaForm.nombre" placeholder="Ej. Cochabamba - Centro" autocomplete="off" />
         </div>
         <div class="field">
           <label>Departamento</label>
-          <input class="input" type="text" [(ngModel)]="zonaForm.departamento" placeholder="Opcional" />
+          <input class="input" type="text" [(ngModel)]="zonaForm.departamento" placeholder="Opcional" autocomplete="off" />
         </div>
         <div class="field">
           <label>Costo (Bs)</label>
@@ -223,7 +223,7 @@
         </div>
         <div class="field">
           <label>Tiempo estimado</label>
-          <input class="input" type="text" [(ngModel)]="zonaForm.tiempo_estimado" placeholder="Ej. 24 a 48 horas" />
+          <input class="input" type="text" [(ngModel)]="zonaForm.tiempo_estimado" placeholder="Ej. 24 a 48 horas" autocomplete="off" />
         </div>
         <div class="field">
           <label>Envío gratis desde (Bs)</label>
@@ -489,15 +489,15 @@
           <div class="form-grid">
             <div class="field">
               <label>Paquetería</label>
-              <input class="input" type="text" [(ngModel)]="paqueteria" placeholder="Ej. Flash Store" />
+              <input class="input" type="text" [(ngModel)]="paqueteria" placeholder="Ej. Flash Store" autocomplete="off" />
             </div>
             <div class="field">
               <label>Número de guía</label>
-              <input class="input" type="text" [(ngModel)]="numeroGuia" placeholder="Código de seguimiento" />
+              <input class="input" type="text" [(ngModel)]="numeroGuia" placeholder="Código de seguimiento" autocomplete="off" />
             </div>
             <div class="field grow">
               <label>Nota interna</label>
-              <input class="input" type="text" [(ngModel)]="nota" placeholder="Observación para el envío" />
+              <input class="input" type="text" [(ngModel)]="nota" placeholder="Observación para el envío" autocomplete="off" />
             </div>
           </div>
 

@@ -14,14 +14,15 @@
     <div class="toolbar">
       <div class="field grow">
         <label>Buscar</label>
-        <input
-          class="input"
-          type="text"
-          placeholder="Número de venta, pedido o cliente…"
-          [(ngModel)]="filtros().busqueda"
-          (keyup.enter)="onBuscar()"
-          (keyup)="onTextoBusqueda()"
-        />
+            <input
+              class="input"
+              type="text"
+              placeholder="Número de venta, pedido o cliente…"
+              [(ngModel)]="filtros().busqueda"
+              (keyup.enter)="onBuscar()"
+              (keyup)="onTextoBusqueda()"
+              autocomplete="off"
+            />
       </div>
 
       <div class="field">

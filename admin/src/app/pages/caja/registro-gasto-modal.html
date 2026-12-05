@@ -6,14 +6,15 @@
 
     <div class="field">
       <label>Concepto *</label>
-      <input
-        class="input"
-        type="text"
-        [(ngModel)]="concepto"
-        name="concepto"
-        maxlength="255"
-        placeholder="Ej. Envío de paquetes, publicidad…"
-      />
+        <input
+          class="input"
+          type="text"
+          [(ngModel)]="concepto"
+          name="concepto"
+          maxlength="255"
+          placeholder="Ej. Envío de paquetes, publicidad…"
+          autocomplete="off"
+        />
       @if (errorDe('concepto')) {
         <span class="field-error">{{ errorDe('concepto') }}</span>
       }

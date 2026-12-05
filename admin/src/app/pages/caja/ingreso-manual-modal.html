@@ -6,14 +6,15 @@
 
     <div class="field">
       <label>Descripción *</label>
-      <input
-        class="input"
-        type="text"
-        [(ngModel)]="descripcion"
-        name="descripcion"
-        maxlength="191"
-        placeholder="Ej. Aporte de capital, devolución de proveedor…"
-      />
+        <input
+          class="input"
+          type="text"
+          [(ngModel)]="descripcion"
+          name="descripcion"
+          maxlength="191"
+          placeholder="Ej. Aporte de capital, devolución de proveedor…"
+          autocomplete="off"
+        />
       @if (errorDe('descripcion')) {
         <span class="field-error">{{ errorDe('descripcion') }}</span>
       }

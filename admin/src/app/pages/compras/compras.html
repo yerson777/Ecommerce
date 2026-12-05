@@ -239,6 +239,7 @@
             placeholder="Código o nombre…"
             [(ngModel)]="busquedaPrendas"
             (input)="buscarPrendas()"
+            autocomplete="off"
           />
           @if (buscandoPrendas()) {
             <span class="hint muted">Buscando…</span>
