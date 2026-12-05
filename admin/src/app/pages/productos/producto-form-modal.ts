@@ -140,7 +140,7 @@ export class ProductoFormModalComponent implements OnInit {
       this.precioBloqueado = actual.estado !== 'disponible';
     } else {
       this.forma.codigo = `EV-${Math.floor(1000 + Math.random() * 9000)}`;
-      this.forma.fecha_ingreso = new Date().toISOString().slice(0, 10);
+      this.forma.fecha_ingreso = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/La_Paz' }).format(new Date());
     }
 
     this.readonly = this.soloLectura();

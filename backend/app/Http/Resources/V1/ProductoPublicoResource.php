@@ -41,9 +41,8 @@ class ProductoPublicoResource extends JsonResource
             return false;
         }
 
-        return $fechaIngreso->startOfDay()->between(
-            now()->startOfDay()->subDays(2),
-            now()->endOfDay()
+        return $fechaIngreso->startOfDay()->isSameDay(
+            now('America/La_Paz')->startOfDay()
         );
     }
 }

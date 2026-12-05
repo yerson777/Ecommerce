@@ -487,3 +487,28 @@
     flex: 0 0 auto;
   }
 }
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .detalle {
+    grid-template-columns: calc(80vh * 0.8) minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .zoom-origen {
+    height: 80vh;
+    width: calc(80vh * 0.8);
+    aspect-ratio: 4 / 5;
+    background: transparent;
+    overflow: hidden;
+    border-radius: var(--radius);
+    margin: 0;
+  }
+
+  .foto-grande {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+}
