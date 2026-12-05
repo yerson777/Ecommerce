@@ -204,7 +204,7 @@ class PedidoService
                         ? $cliente->email
                         : ($cliente->email ?: ($datos['email'] ?? $cliente->email)),
                     'ciudad' => $cliente->ciudad ?: trim($datos['ciudad']),
-                    'direccion' => $cliente->direccion ?: trim($datos['direccion']),
+                    'direccion' => $cliente->direccion ?: (isset($datos['direccion']) ? trim($datos['direccion']) : null),
                     'notas' => $datos['notas'] ?? $cliente->notas,
                 ]);
 
@@ -241,7 +241,7 @@ class PedidoService
                             ? $cliente->email
                             : ($cliente->email ?: ($datos['email'] ?? $cliente->email)),
                         'ciudad' => $cliente->ciudad ?: trim($datos['ciudad']),
-                        'direccion' => $cliente->direccion ?: trim($datos['direccion']),
+                    'direccion' => $cliente->direccion ?: (isset($datos['direccion']) ? trim($datos['direccion']) : null),
                         'notas' => $datos['notas'] ?? $cliente->notas,
                     ]);
                     if (! $cliente->fecha_primer_pedido) {

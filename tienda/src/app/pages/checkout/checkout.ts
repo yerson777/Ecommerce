@@ -80,7 +80,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     telefono: new FormControl('', [Validators.required, Validators.pattern(TELEFONO_RE)]),
     email: new FormControl('', [Validators.email]),
     ciudad: new FormControl('', [Validators.required, Validators.minLength(2)]),
-    direccion: new FormControl('', [Validators.required, Validators.minLength(5)]),
     notas: new FormControl(''),
     metodoPagoId: new FormControl<number | null>(null, [Validators.required]),
     metodoEntregaId: new FormControl<number | null>(null, [Validators.required]),
@@ -124,7 +123,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         telefono: cliente.telefono ?? '',
         email: cliente.email,
         ciudad: cliente.ciudad ?? '',
-        direccion: cliente.direccion ?? '',
       });
     }
 
@@ -539,7 +537,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       !valores.nombre ||
       !valores.telefono ||
       !valores.ciudad ||
-      !valores.direccion ||
+
       faltaComprobante ||
       this.enviando()
     ) {
@@ -557,7 +555,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       telefono: valores.telefono.trim(),
       email: valores.email?.trim() || null,
       ciudad: valores.ciudad.trim(),
-      direccion: valores.direccion.trim(),
+      direccion: '',
       notas: valores.notas?.trim() || null,
       metodo_pago_id: valores.metodoPagoId ?? null,
       metodo_entrega_id: valores.metodoEntregaId ?? null,

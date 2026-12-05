@@ -16,7 +16,7 @@ class PedidoStoreRequest extends ApiFormRequest
             'telefono' => ['required', 'string', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'ciudad' => ['required', 'string', 'max:150'],
-            'direccion' => ['required', 'string', 'max:300'],
+            'direccion' => ['sometimes', 'nullable', 'string', 'max:300'],
             'notas' => ['nullable', 'string', 'max:1000'],
             'metodo_entrega_id' => ['required', 'integer', Rule::exists('metodos_entrega', 'id')->where('activo', true)],
             'zona_envio_id' => ['nullable', 'integer', Rule::exists('zonas_envio', 'id')->where('activo', true)],
