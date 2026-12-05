@@ -11,7 +11,7 @@
     <div class="form-grid">
       <div class="field" [class.campo-con-error]="errorDe('codigo')">
         <label>Código *</label>
-        <input #campoCodigo class="input" type="text" [(ngModel)]="forma.codigo" name="codigo" maxlength="30" (input)="onCampoCambiado()" [attr.aria-describedby]="errorDe('codigo') ? 'error-codigo' : null" />
+        <input #campoCodigo class="input" type="text" [(ngModel)]="forma.codigo" name="codigo" maxlength="30" (input)="onCampoCambiado()" autocomplete="off" [attr.aria-describedby]="errorDe('codigo') ? 'error-codigo' : null" />
         @if (errorDe('codigo')) {
           <span class="field-error error-campo" id="error-codigo" role="alert">{{ errorDe('codigo') }}</span>
         }
@@ -19,7 +19,7 @@
 
       <div class="field" [class.campo-con-error]="errorDe('nombre')">
         <label>Nombre *</label>
-        <input #campoNombre class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" (input)="onCampoCambiado()" [attr.aria-describedby]="errorDe('nombre') ? 'error-nombre' : null" />
+        <input #campoNombre class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" (input)="onCampoCambiado()" autocomplete="off" [attr.aria-describedby]="errorDe('nombre') ? 'error-nombre' : null" />
         @if (errorDe('nombre')) {
           <span class="field-error error-campo" id="error-nombre" role="alert">{{ errorDe('nombre') }}</span>
         }
@@ -66,7 +66,7 @@
 
       <div class="field">
         <label>Color</label>
-        <input class="input" type="text" [(ngModel)]="forma.color" name="color" maxlength="100" />
+        <input class="input" type="text" [(ngModel)]="forma.color" name="color" maxlength="100" autocomplete="off" />
       </div>
 
       <div class="field">
@@ -91,6 +91,7 @@
           name="medidas"
           maxlength="255"
           placeholder="Ej: busto 90, cintura 70, largo 120"
+          autocomplete="off"
         />
         @if (errorDe('medidas')) {
           <span class="field-error">{{ errorDe('medidas') }}</span>
