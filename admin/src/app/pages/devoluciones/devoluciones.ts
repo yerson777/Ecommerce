@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -13,6 +14,7 @@ import {
   VentaDisponible,
 } from '../../core/models/devolucion';
 import { DevolucionesService } from '../../core/services/devoluciones.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
@@ -21,7 +23,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface PrendaSeleccion {
   producto_id: number;
@@ -70,6 +72,8 @@ export class DevolucionesComponent implements OnInit {
   private readonly devoluciones = inject(DevolucionesService);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly filtros = signal({
     busqueda: '',
@@ -120,6 +124,7 @@ export class DevolucionesComponent implements OnInit {
     }
 
     this.cargar();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -135,6 +140,27 @@ export class DevolucionesComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('devolucion_') ||
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('pedido_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

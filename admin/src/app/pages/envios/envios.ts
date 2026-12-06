@@ -1,7 +1,9 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { EnviosService } from '../../core/services/envios.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   CambioEstadoEnvioPayload,
@@ -24,7 +26,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 @Component({
   imports: [
@@ -45,6 +47,8 @@ export class EnviosComponent implements OnInit {
   private readonly enviosService = inject(EnviosService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly esAdmin = computed(() => {
     const rol = this.auth.usuario()?.role;
@@ -92,6 +96,7 @@ export class EnviosComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarMetodosPago();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -107,6 +112,44 @@ export class EnviosComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('envio_') ||
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('zona_envio_') ||
+              cambio.tipo.startsWith('configuracion_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        const hayPedido = cambios.some(
+          (cambio) => cambio.tipo.startsWith('envio_') || cambio.tipo.startsWith('pedido_'),
+        );
+        if (hayPedido && !this.cargando()) {
+          this.cargar();
+        }
+
+        const hayConfig = cambios.some(
+          (cambio) =>
+            cambio.tipo.startsWith('zona_envio_') || cambio.tipo.startsWith('configuracion_'),
+        );
+        if (
+          hayConfig &&
+          this.vista() === 'config' &&
+          !this.configCargando() &&
+          this.zonaEditando() === null
+        ) {
+          this.cargarConfiguracion();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

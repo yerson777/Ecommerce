@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Paginated } from '../../core/models/paginated';
@@ -11,6 +12,7 @@ import {
   TipoProveedor,
 } from '../../core/models/proveedor';
 import { ProveedoresService } from '../../core/services/proveedores.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
@@ -19,7 +21,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface Formulario {
   nombre: string;
@@ -69,6 +71,8 @@ interface FiltrosVista {
 export class ProveedoresComponent implements OnInit {
   private readonly proveedoresService = inject(ProveedoresService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasTipo = TIPO_PROVEEDOR_ETIQUETAS;
   readonly tipos = TIPOS_PROVEEDOR;
@@ -99,6 +103,7 @@ export class ProveedoresComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -114,6 +119,20 @@ export class ProveedoresComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) => cambios.some((cambio) => cambio.tipo.startsWith('proveedor_'))),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

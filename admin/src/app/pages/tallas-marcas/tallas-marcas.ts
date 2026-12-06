@@ -1,8 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
+import { debounceTime, filter } from 'rxjs';
 import { Condicion, Marca, Talla } from '../../core/models/catalogo';
 import { CatalogosService } from '../../core/services/catalogos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
@@ -44,6 +47,8 @@ function formularioVacio(): Formulario {
 export class TallasMarcasComponent {
   private readonly catalogos = inject(CatalogosService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pestana = signal<Pestana>('tallas');
 
@@ -70,6 +75,28 @@ export class TallasMarcasComponent {
 
   constructor() {
     this.cargar();
+    this.escucharCambios();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('talla_') ||
+              cambio.tipo.startsWith('marca_') ||
+              cambio.tipo.startsWith('condicion_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   cargar(): void {

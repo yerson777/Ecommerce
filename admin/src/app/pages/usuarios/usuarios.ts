@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
 import { Paginated } from '../../core/models/paginated';
@@ -6,6 +7,7 @@ import { Rol, ROL_ETIQUETAS, Usuario, UsuarioDatos } from '../../core/models/usu
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
@@ -13,7 +15,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface Formulario {
   name: string;
@@ -47,6 +49,8 @@ export class UsuariosComponent implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasRol = ROL_ETIQUETAS;
   readonly roles: Rol[] = ['super_admin', 'admin', 'vendedor'];
@@ -71,6 +75,7 @@ export class UsuariosComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -86,6 +91,20 @@ export class UsuariosComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) => cambios.some((cambio) => cambio.tipo.startsWith('usuario_'))),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

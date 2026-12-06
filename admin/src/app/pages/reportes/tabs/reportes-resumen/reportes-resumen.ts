@@ -1,7 +1,10 @@
-import { effect, Component, inject, input, signal } from '@angular/core';
+import { effect, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, filter } from 'rxjs';
 import { formatearMoneda } from '../../../../core/utils/formato';
 import { ReporteFiltros, ReporteResumen } from '../../../../core/models/reporte';
 import { ReportesService } from '../../../../core/services/reportes.service';
+import { CambioEvento, CambiosService } from '../../../../core/services/cambios.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../../shared/components/icon/icon';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner';
@@ -15,6 +18,8 @@ import { SpinnerComponent } from '../../../../shared/components/spinner/spinner'
 })
 export class ReportesResumenComponent {
   private readonly reportesService = inject(ReportesService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly filtros = input<ReporteFiltros>({});
 
@@ -27,6 +32,32 @@ export class ReportesResumenComponent {
       void this.filtros();
       this.cargar();
     });
+    this.escucharCambios();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('pago_') ||
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('cliente_') ||
+              cambio.tipo.startsWith('producto_') ||
+              cambio.tipo.startsWith('devolucion_') ||
+              cambio.tipo.startsWith('caja_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   cargar(): void {

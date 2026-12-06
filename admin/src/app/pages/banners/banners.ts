@@ -1,8 +1,10 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ApiError } from '../../core/models/api-response';
+import { debounceTime, filter } from 'rxjs';
 import {
   Banner,
   BannerPayload,
@@ -15,6 +17,7 @@ import {
 import { CategoriaRef, Producto } from '../../core/models/producto';
 import { Oferta } from '../../core/models/oferta';
 import { BannersService } from '../../core/services/banners.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { OfertasService } from '../../core/services/ofertas.service';
@@ -93,6 +96,8 @@ export class BannersComponent implements OnInit {
   private readonly ofertasService = inject(OfertasService);
   private readonly productosService = inject(ProductosService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasEnlace = ETIQUETA_ENLACE;
   readonly tiposEnlace = TIPOS_ENLACE_BANNER;
@@ -157,6 +162,21 @@ export class BannersComponent implements OnInit {
         }
       },
     });
+    this.escucharCambios();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) => cambios.some((cambio) => cambio.tipo.startsWith('banner_'))),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando() && !this.reordenandoId && this.dragIndex === null) {
+          this.cargar();
+        }
+      });
   }
 
   bannersOrdenados(): Banner[] {

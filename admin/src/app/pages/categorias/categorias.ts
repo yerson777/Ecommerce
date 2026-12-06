@@ -1,9 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
+import { debounceTime, filter } from 'rxjs';
 import { Categoria } from '../../core/models/catalogo';
 import { Paginated } from '../../core/models/paginated';
 import { CatalogosService } from '../../core/services/catalogos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
@@ -44,6 +47,8 @@ function formularioVacio(): FormCategoria {
 export class CategoriasComponent {
   private readonly catalogos = inject(CatalogosService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly categorias = signal<Categoria[]>([]);
   readonly catalogoCategorias = signal<Categoria[]>([]);
@@ -70,6 +75,25 @@ export class CategoriasComponent {
   constructor() {
     this.cargar();
     this.cargarCatalogo();
+    this.escucharCambios();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) => cambio.tipo.startsWith('categoria_') || cambio.tipo.startsWith('producto_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.refrescar();
+        }
+      });
   }
 
   onBuscar(): void {

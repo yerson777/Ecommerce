@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Paginated } from '../../core/models/paginated';
@@ -15,6 +16,7 @@ import {
 import { CategoriaRef } from '../../core/models/producto';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { CuponesService } from '../../core/services/cupones.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
@@ -23,7 +25,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface Formulario {
   codigo: string;
@@ -89,6 +91,8 @@ export class CuponesComponent implements OnInit {
   private readonly cuponesService = inject(CuponesService);
   private readonly catalogos = inject(CatalogosService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasTipo = TIPO_ETIQUETAS;
   readonly tipos = TIPOS_CUPON;
@@ -124,6 +128,7 @@ export class CuponesComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarCategorias();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -139,6 +144,27 @@ export class CuponesComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) => cambio.tipo.startsWith('cupon_') || cambio.tipo.startsWith('categoria_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+        if (!this.modalAbierto() && cambios.some((cambio) => cambio.tipo.startsWith('categoria_'))) {
+          this.cargarCategorias();
+        }
+      });
   }
 
   onTextoBusqueda(): void {

@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
@@ -17,6 +18,7 @@ import { ETIQUETA_ESTADO_PEDIDO, TONO_ESTADO_PEDIDO, EstadoPedido } from '../../
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from '../../core/models/reserva';
 import { ETIQUETA_ESTADO_VENTA, TONO_ESTADO_VENTA } from '../../core/models/venta';
 import { ClientesService } from '../../core/services/clientes.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { enlaceWhatsApp } from '../../core/utils/whatsapp';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -28,7 +30,7 @@ import { PaginatorComponent } from '../../shared/components/paginator/paginator'
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { ClienteFormModalComponent } from './cliente-form-modal';
 import { ClientesDuplicadosModalComponent } from './clientes-duplicados-modal';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface OpcionFiltro {
   valor: ClienteFiltro;
@@ -61,6 +63,8 @@ function esEstadoPedido(estado: string): estado is EstadoPedido {
 export class ClientesComponent implements OnInit {
   private readonly clientesService = inject(ClientesService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly filtros = signal({ busqueda: '', filtro: '' as ClienteFiltro });
 
@@ -173,6 +177,7 @@ export class ClientesComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -188,6 +193,20 @@ export class ClientesComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) => cambios.some((cambio) => cambio.tipo.startsWith('cliente_'))),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   onTextoBusqueda(): void {
