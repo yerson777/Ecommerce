@@ -2,11 +2,12 @@ import { Component, DestroyRef, ElementRef, HostListener, OnInit, inject, signal
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { debounceTime, filter } from 'rxjs';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
-import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
-import { ProductoPublico } from '../../core/models/producto';
+import { ProductoPublico, ImagenPublica } from '../../core/models/producto';
 import { formatearPrecio, precioEfectivo, tieneOferta } from '../../core/utils/precio';
 import { imagenPrincipal, imagenPrincipalVariante } from '../../core/utils/producto';
 
@@ -23,7 +24,7 @@ export class ProductoComponent implements OnInit {
   readonly fotoActiva = signal<string | null>(null);
 
   private readonly cartToast = inject(CartToastService);
-  private readonly eventosTienda = inject(EventosTiendaService);
+  private readonly cambios = inject(CambiosService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly zoomActivo = signal(false);
@@ -41,6 +42,8 @@ export class ProductoComponent implements OnInit {
   private relacionadosPista?: ElementRef<HTMLElement>;
 
   private productoId = 0;
+  private solicitudProducto = 0;
+  private solicitudRelacionados = 0;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -60,26 +63,37 @@ export class ProductoComponent implements OnInit {
       this.cargar();
     });
 
-    this.escucharEventosDisponibilidad();
+    this.escucharCambios();
   }
 
-  private escucharEventosDisponibilidad(): void {
-    this.eventosTienda.on()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((evt: EventoTiendaTiempoReal) => {
-        if (evt.tipo !== 'producto_disponibilidad_cambiada') {
-          return;
-        }
-        const data = evt.data as { producto_id?: number; estado?: string } | null;
-        if (!data?.producto_id || !data.estado) {
-          return;
-        }
-        if (data.producto_id !== this.productoId) {
-          return;
-        }
-        this.producto.update((p) =>
-          p ? { ...p, estado: data.estado as import('../../core/models/producto').EstadoProducto } : p,
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('producto_') ||
+              cambio.tipo.startsWith('oferta_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        const cambiaOferta = cambios.some((cambio) => cambio.tipo.startsWith('oferta_'));
+        const cambiaActual = cambios.some(
+          (cambio) => cambio.tipo.startsWith('producto_') && cambio.entidad_id === this.productoId,
         );
+        const cambiaOtroProducto = cambios.some(
+          (cambio) => cambio.tipo.startsWith('producto_') && cambio.entidad_id !== this.productoId,
+        );
+
+        if (cambiaActual || cambiaOferta) {
+          this.cargar(true);
+        }
+        if (cambiaOtroProducto || cambiaOferta) {
+          this.cargarRelacionados();
+        }
       });
   }
 
@@ -107,35 +121,59 @@ export class ProductoComponent implements OnInit {
     return indice;
   }
 
-  cargar(): void {
-    this.cargando.set(true);
-    this.error.set(null);
-    this.relacionados.set([]);
-    this.flechasRelacionados.set({ alInicio: true, alFinal: false });
-    this.hayDesbordeRelacionados.set(false);
+  cargar(silencioso = false): void {
+    const solicitud = ++this.solicitudProducto;
+    if (!silencioso) {
+      this.cargando.set(true);
+      this.error.set(null);
+      this.relacionados.set([]);
+      this.flechasRelacionados.set({ alInicio: true, alFinal: false });
+      this.hayDesbordeRelacionados.set(false);
+    }
     this.catalogo.detalle(this.productoId).subscribe({
       next: (res) => {
+        if (solicitud !== this.solicitudProducto) {
+          return;
+        }
         const producto = res.data;
+        this.error.set(null);
         if (!producto) {
+          this.producto.set(null);
           this.error.set('Esta prenda ya no está disponible.');
           this.cargando.set(false);
           return;
         }
         this.producto.set(producto);
-        this.fotoActiva.set(imagenPrincipal(producto));
+        const fotoActual = this.fotoActiva();
+        const fotoSigue = fotoActual !== null
+          && producto.imagenes.some((imagen) => imagen.url === fotoActual);
+        if (!silencioso || !fotoSigue) {
+          this.fotoActiva.set(imagenPrincipal(producto));
+        }
         this.cargando.set(false);
-        this.cargarRelacionados();
+        if (!silencioso) {
+          this.cargarRelacionados();
+        }
       },
       error: () => {
-        this.error.set('No pudimos cargar la prenda. Probá de nuevo en unos minutos.');
+        if (solicitud !== this.solicitudProducto) {
+          return;
+        }
+        if (!silencioso) {
+          this.error.set('No pudimos cargar la prenda. Probá de nuevo en unos minutos.');
+        }
         this.cargando.set(false);
       },
     });
   }
 
   private cargarRelacionados(): void {
+    const solicitud = ++this.solicitudRelacionados;
     this.catalogo.relacionados(this.productoId).subscribe({
       next: (res) => {
+        if (solicitud !== this.solicitudRelacionados) {
+          return;
+        }
         this.relacionados.set(res.data ?? []);
         // Espera a que la pista se renderice antes de calcular los límites.
         requestAnimationFrame(() => this.actualizarFlechasRelacionados());
@@ -148,6 +186,14 @@ export class ProductoComponent implements OnInit {
 
   verRelacionado(id: number): void {
     this.router.navigate(['/producto', id]);
+  }
+
+  trackByImagen(_indice: number, imagen: ImagenPublica): string {
+    return imagen.url;
+  }
+
+  trackByRelacionado(_indice: number, producto: ProductoPublico): number {
+    return producto.id;
   }
 
   desplazarRelacionados(direccion: number): void {

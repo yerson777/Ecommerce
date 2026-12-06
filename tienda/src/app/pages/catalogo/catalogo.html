@@ -142,7 +142,7 @@
       <div class="grid catalogo-grid" *ngIf="productos().length > 0">
         <div
           class="card producto-card"
-          *ngFor="let producto of productos(); let i = index"
+          *ngFor="let producto of productos(); let i = index; trackBy: trackByProducto"
           (click)="verDetalle(producto.id)"
         >
           <img

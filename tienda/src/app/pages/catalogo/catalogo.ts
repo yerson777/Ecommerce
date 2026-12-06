@@ -2,11 +2,12 @@ import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, filter } from 'rxjs';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
 import { BannerCarouselService } from '../../core/services/banner-carousel.service';
-import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
 import { MEDIDAS_BANNER } from '../../core/models/banner';
 import { ProductoPublico, CategoriaRef, TallaRef } from '../../core/models/producto';
 import { OfertaPublica } from '../../core/models/oferta';
@@ -30,8 +31,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly carrusel = inject(BannerCarouselService);
   readonly medida = MEDIDAS_BANNER.catalogo;
   private readonly cartToast = inject(CartToastService);
-  private readonly eventosTienda = inject(EventosTiendaService);
+  private readonly cambios = inject(CambiosService);
   private readonly destroyRef = inject(DestroyRef);
+  private solicitudCatalogo = 0;
 
   readonly formatearPrecio = formatearPrecio;
   readonly precioEfectivo = precioEfectivo;
@@ -62,26 +64,41 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     this.cargarFiltros();
     this.carrusel.cargar({ ubicacion: 'catalogo' });
     this.cargar();
-    this.escucharEventosDisponibilidad();
+    this.escucharCambios();
   }
 
-  private escucharEventosDisponibilidad(): void {
-    this.eventosTienda.on()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((evt: EventoTiendaTiempoReal) => {
-        if (evt.tipo !== 'producto_disponibilidad_cambiada') {
-          return;
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some((cambio) => this.esCambioRelevante(cambio)),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        const tipos = cambios.map((cambio) => cambio.tipo);
+
+        if (tipos.some((tipo) => tipo.startsWith('categoria_') || tipo.startsWith('talla_'))) {
+          this.cargarFiltros();
         }
-        const data = evt.data as { producto_id?: number; estado?: string } | null;
-        if (!data?.producto_id || !data.estado) {
-          return;
+
+        const ofertaId = this.ofertaActiva();
+        if (ofertaId && tipos.some((tipo) => tipo.startsWith('oferta_'))) {
+          this.catalogo.oferta(ofertaId).subscribe({
+            next: (res) => this.ofertaEncabezado.set(res.data ?? null),
+          });
         }
-        this.productos.update((lista) =>
-          lista.map((p) =>
-            p.id === data.producto_id ? { ...p, estado: data.estado as import('../../core/models/producto').EstadoProducto } : p,
-          ),
-        );
+
+        this.cargar(true);
       });
+  }
+
+  private esCambioRelevante(cambio: CambioEvento): boolean {
+    return cambio.tipo.startsWith('producto_')
+      || cambio.tipo.startsWith('categoria_')
+      || cambio.tipo.startsWith('talla_')
+      || cambio.tipo.startsWith('oferta_');
   }
 
   /** Lee ?categoria= y ?oferta= (llegan desde los enlaces de los banners). */
@@ -118,9 +135,12 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     });
   }
 
-  cargar(): void {
-    this.cargando.set(true);
-    this.error.set(null);
+  cargar(silencioso = false): void {
+    const solicitud = ++this.solicitudCatalogo;
+    if (!silencioso) {
+      this.cargando.set(true);
+      this.error.set(null);
+    }
     this.catalogo
       .listar({
         categoria: this.categoriaActiva(),
@@ -132,7 +152,11 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       })
       .subscribe({
         next: (res) => {
+          if (solicitud !== this.solicitudCatalogo) {
+            return;
+          }
           const paginado = res.data;
+          this.error.set(null);
           if (!paginado) {
             this.productos.set([]);
             this.total.set(0);
@@ -146,7 +170,12 @@ export class CatalogoComponent implements OnInit, OnDestroy {
           this.cargando.set(false);
         },
         error: () => {
-          this.error.set('No pudimos cargar el catálogo. Verificá tu conexión e intentá de nuevo.');
+          if (solicitud !== this.solicitudCatalogo) {
+            return;
+          }
+          if (!silencioso) {
+            this.error.set('No pudimos cargar el catálogo. Verificá tu conexión e intentá de nuevo.');
+          }
           this.cargando.set(false);
         },
       });
@@ -190,6 +219,10 @@ export class CatalogoComponent implements OnInit, OnDestroy {
 
   verDetalle(id: number): void {
     this.router.navigate(['/producto', id]);
+  }
+
+  trackByProducto(_indice: number, producto: ProductoPublico): number {
+    return producto.id;
   }
 
   agregarAlCarrito(producto: ProductoPublico): void {

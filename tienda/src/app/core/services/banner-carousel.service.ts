@@ -1,15 +1,16 @@
 import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, debounceTime, filter } from 'rxjs';
 import { BannerPublico, UbicacionBanner } from '../models/banner';
+import { CambiosService } from './cambios.service';
 import { CatalogoService } from './catalogo.service';
 
 const INTERVALO_MS = 5000;
-const INTERVALO_REFRESCO_MS = 60000;
 
 @Injectable()
 export class BannerCarouselService implements OnDestroy {
   private readonly catalogo = inject(CatalogoService);
+  private readonly cambios = inject(CambiosService);
   private readonly router = inject(Router);
 
   readonly banners = signal<BannerPublico[]>([]);
@@ -17,25 +18,14 @@ export class BannerCarouselService implements OnDestroy {
 
   private autoplay?: ReturnType<typeof setInterval>;
   private autoplayPermitido = true;
-  private refresco?: ReturnType<typeof setInterval>;
   private solicitud?: Subscription;
+  private cambiosSub?: Subscription;
   private ubicacion?: UbicacionBanner;
-  private escuchandoVisibilidad = false;
-
-  private readonly alCambiarVisibilidad = (): void => {
-    if (document.visibilityState === 'visible') {
-      this.refrescar();
-      this.iniciarRefresco();
-      return;
-    }
-    this.detenerRefresco();
-  };
 
   cargar(opciones: { autoplayPermitido?: boolean; ubicacion?: UbicacionBanner } = {}): void {
     this.autoplayPermitido = opciones.autoplayPermitido ?? true;
     this.ubicacion = opciones.ubicacion;
-    this.escucharVisibilidad();
-    this.iniciarRefresco();
+    this.escucharCambios();
     this.solicitarBanners(true);
   }
 
@@ -69,11 +59,8 @@ export class BannerCarouselService implements OnDestroy {
 
   destruir(): void {
     this.detenerAutoplay();
-    this.detenerRefresco();
-    if (this.escuchandoVisibilidad) {
-      document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
-      this.escuchandoVisibilidad = false;
-    }
+    this.cambiosSub?.unsubscribe();
+    this.cambiosSub = undefined;
     this.solicitud?.unsubscribe();
     this.solicitud = undefined;
   }
@@ -101,8 +88,14 @@ export class BannerCarouselService implements OnDestroy {
     });
   }
 
-  private refrescar(): void {
-    this.solicitarBanners(false);
+  private escucharCambios(): void {
+    this.cambiosSub?.unsubscribe();
+    this.cambiosSub = this.cambios.cambios$
+      .pipe(
+        filter((cambios) => cambios.some((cambio) => cambio.tipo.startsWith('banner_'))),
+        debounceTime(300),
+      )
+      .subscribe(() => this.solicitarBanners(false));
   }
 
   private actualizarBanners(nuevos: BannerPublico[]): void {
@@ -139,29 +132,6 @@ export class BannerCarouselService implements OnDestroy {
         && actual.enlace === nuevo.enlace
         && actual.orden === nuevo.orden;
     });
-  }
-
-  private escucharVisibilidad(): void {
-    if (this.escuchandoVisibilidad) {
-      return;
-    }
-    document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
-    this.escuchandoVisibilidad = true;
-  }
-
-  private iniciarRefresco(): void {
-    this.detenerRefresco();
-    if (document.visibilityState !== 'visible') {
-      return;
-    }
-    this.refresco = setInterval(() => this.refrescar(), INTERVALO_REFRESCO_MS);
-  }
-
-  private detenerRefresco(): void {
-    if (this.refresco) {
-      clearInterval(this.refresco);
-      this.refresco = undefined;
-    }
   }
 
   private avanzar(): void {

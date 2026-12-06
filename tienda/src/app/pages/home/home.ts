@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   OnInit,
@@ -8,8 +9,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { animate, scroll, stagger } from 'motion';
+import { debounceTime, filter } from 'rxjs';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartToastService } from '../../core/services/cart-toast.service';
@@ -153,6 +157,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly config = inject(ConfiguracionService);
   readonly medida = MEDIDAS_BANNER.inicio;
   private readonly cartToast = inject(CartToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cambios = inject(CambiosService);
 
   readonly destacados = signal<ProductoPublico[]>([]);
   readonly estadoDestacados = signal<'cargando' | 'listo' | 'error'>('cargando');
@@ -171,6 +177,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.carrusel.cargar({ autoplayPermitido: !motionReducido(), ubicacion: 'inicio' });
     this.cargarDestacados();
+    this.escucharCambios();
   }
 
   ngAfterViewInit(): void {
@@ -185,19 +192,39 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /* ---------- Datos ---------- */
 
-  private cargarDestacados(): void {
+  private cargarDestacados(silencioso = false): void {
     this.catalogo.listar({ page: 1, per_page: 8 }).subscribe({
       next: (res) => {
         this.destacados.set(res.data?.data ?? []);
         this.estadoDestacados.set('listo');
       },
-      error: () => this.estadoDestacados.set('error'),
+      error: () => {
+        if (!silencioso) {
+          this.estadoDestacados.set('error');
+        }
+      },
     });
   }
 
   reintentarDestacados(): void {
     this.estadoDestacados.set('cargando');
     this.cargarDestacados();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('producto_') ||
+              cambio.tipo.startsWith('oferta_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.cargarDestacados(true));
   }
 
   /* ---------- Animaciones (motion) ---------- */

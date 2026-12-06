@@ -36,7 +36,7 @@
           </div>
           <div class="miniaturas" *ngIf="producto.imagenes.length > 1">
             <img
-              *ngFor="let imagen of producto.imagenes"
+              *ngFor="let imagen of producto.imagenes; trackBy: trackByImagen"
               class="miniatura"
               [class.miniatura--activa]="fotoActiva() === imagen.url"
               [src]="imagen.url_medium ?? imagen.url"
@@ -116,7 +116,7 @@
           >
             <article
               class="rel-card"
-              *ngFor="let item of relacionados()"
+              *ngFor="let item of relacionados(); trackBy: trackByRelacionado"
               (click)="verRelacionado(item.id)"
             >
               <div class="rel-foto-wrap">
