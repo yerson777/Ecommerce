@@ -15,7 +15,7 @@ import {
   TallaRef,
   TONO_ESTADO,
 } from '../../core/models/producto';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioFiltros, InventarioService } from '../../core/services/inventario.service';
 import { ProductosService } from '../../core/services/productos.service';
@@ -60,7 +60,7 @@ export class InventarioComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   readonly pestana = signal<Pestana>('resumen');
 
@@ -117,7 +117,7 @@ export class InventarioComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
-    this.escucharEventos();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -135,16 +135,39 @@ export class InventarioComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) => evt.tipo === 'producto_disponibilidad_cambiada'),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some((cambio) =>
+            cambio.tipo.startsWith('producto_') ||
+            cambio.tipo.startsWith('categoria_') ||
+            cambio.tipo.startsWith('talla_') ||
+            cambio.tipo.startsWith('condicion_'),
+          ),
+        ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((cambios) => {
+        const tipos = cambios.map((cambio) => cambio.tipo);
+
+        if (tipos.some((tipo) =>
+          tipo.startsWith('categoria_') ||
+          tipo.startsWith('talla_') ||
+          tipo.startsWith('condicion_'),
+        )) {
+          this.cargarCatalogos();
+        }
+
         if (!this.cargando()) {
           this.cargar();
+        }
+
+        if (this.pestana() === 'prendas' && !this.cargandoListado()) {
+          this.cargarListado();
+        } else if (this.pestana() === 'sin-rotacion' && !this.cargandoSinRotacion()) {
+          this.cargarSinRotacion();
         }
       });
   }

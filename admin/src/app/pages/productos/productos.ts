@@ -17,7 +17,7 @@ import {
 } from '../../core/models/producto';
 import { ApiError } from '../../core/models/api-response';
 import { Paginated } from '../../core/models/paginated';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { ProductosService } from '../../core/services/productos.service';
@@ -70,7 +70,7 @@ export class ProductosComponent implements OnInit {
   private readonly inventarioService = inject(InventarioService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   readonly filtros = signal({
     busqueda: '',
@@ -110,7 +110,7 @@ export class ProductosComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
-    this.escucharEventos();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -128,14 +128,33 @@ export class ProductosComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) => evt.tipo === 'producto_disponibilidad_cambiada'),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some((cambio) =>
+            cambio.tipo.startsWith('producto_') ||
+            cambio.tipo.startsWith('categoria_') ||
+            cambio.tipo.startsWith('talla_') ||
+            cambio.tipo.startsWith('marca_') ||
+            cambio.tipo.startsWith('condicion_'),
+          ),
+        ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((cambios) => {
+        const tipos = cambios.map((cambio) => cambio.tipo);
+
+        if (tipos.some((tipo) =>
+          tipo.startsWith('categoria_') ||
+          tipo.startsWith('talla_') ||
+          tipo.startsWith('marca_') ||
+          tipo.startsWith('condicion_'),
+        )) {
+          this.cargarCatalogos();
+        }
+
         if (!this.cargando()) {
           this.cargar();
         }
