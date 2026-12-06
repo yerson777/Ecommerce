@@ -1,9 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 import { Paginated } from '../../core/models/paginated';
 import { CategoriaRef, Producto } from '../../core/models/producto';
 import {
@@ -18,6 +19,7 @@ import {
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { OfertasService } from '../../core/services/ofertas.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -94,6 +96,8 @@ export class OfertasComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasTipo = TIPO_ETIQUETAS;
   readonly tipos = TIPOS_OFERTA;
@@ -135,6 +139,7 @@ export class OfertasComponent implements OnInit {
     this.cargarCategorias();
     this.cargarSugerencias();
     this.revisarParametros();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -152,6 +157,7 @@ export class OfertasComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
+<<<<<<< HEAD
   private cargarSugerencias(): void {
     this.ofertasService.listar().subscribe({
       next: (res) => {
@@ -174,6 +180,30 @@ export class OfertasComponent implements OnInit {
       resultado.push(valor);
     }
     return resultado;
+=======
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('oferta_') ||
+              cambio.tipo.startsWith('producto_') ||
+              cambio.tipo.startsWith('categoria_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
+        if (!this.modalAbierto() && cambios.some((cambio) => cambio.tipo.startsWith('categoria_'))) {
+          this.cargarCategorias();
+        }
+      });
+>>>>>>> aef984f4b371732a844c35f5b706797511d6f77c
   }
 
   onTextoBusqueda(): void {

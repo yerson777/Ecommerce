@@ -1,4 +1,6 @@
-import { Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, filter } from 'rxjs';
 import { formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import {
@@ -8,6 +10,7 @@ import {
   MetodoPagoConfig,
 } from '../../core/models/configuracion';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
@@ -28,6 +31,8 @@ export class ConfiguracionComponent implements OnDestroy {
 
   private readonly service = inject(ConfiguracionService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly metodosPago = signal<MetodoPagoConfig[]>([]);
   readonly metodosEntrega = signal<MetodoEntregaConfig[]>([]);
@@ -55,11 +60,26 @@ export class ConfiguracionComponent implements OnDestroy {
 
   constructor() {
     this.cargar();
+    this.escucharCambios();
   }
 
   ngOnDestroy(): void {
     this.revocarLogoBlob();
     this.revocarQrBlobs();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some((cambio) => cambio.tipo.startsWith('configuracion_')),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.cargarHistorial();
+      });
   }
 
   cargar(): void {

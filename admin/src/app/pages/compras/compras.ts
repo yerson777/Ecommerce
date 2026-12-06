@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { debounceTime, filter, forkJoin } from 'rxjs';
 import {
   Compra,
   CompraDatos,
@@ -14,6 +15,7 @@ import {
 import { Producto } from '../../core/models/producto';
 import { Proveedor, TIPO_PROVEEDOR_ETIQUETAS } from '../../core/models/proveedor';
 import { ComprasService } from '../../core/services/compras.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { ProveedoresService } from '../../core/services/proveedores.service';
@@ -73,6 +75,8 @@ export class ComprasComponent implements OnInit {
   private readonly inventario = inject(InventarioService);
   private readonly productosService = inject(ProductosService);
   private readonly toast = inject(ToastService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly etiquetasEstado = ESTADO_COMPRA_ETIQUETAS;
   readonly tonosEstado = TONO_ESTADO_COMPRA;
@@ -119,6 +123,28 @@ export class ComprasComponent implements OnInit {
   ngOnInit(): void {
     this.cargarProveedores();
     this.cargar();
+    this.escucharCambios();
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) => cambio.tipo.startsWith('compra_') || cambio.tipo.startsWith('proveedor_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        if (cambios.some((cambio) => cambio.tipo.startsWith('proveedor_'))) {
+          this.cargarProveedores();
+        }
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   private cargarProveedores(): void {

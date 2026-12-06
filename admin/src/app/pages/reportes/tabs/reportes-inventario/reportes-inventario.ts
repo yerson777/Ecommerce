@@ -1,9 +1,12 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, filter } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { CategoriaRef, EstadoPrenda, ETIQUETA_ESTADO, TONO_ESTADO } from '../../../../core/models/producto';
 import { ConteoEstado, ConteoNombre, ReporteFiltros } from '../../../../core/models/reporte';
 import { CatalogosService } from '../../../../core/services/catalogos.service';
 import { ReportesService } from '../../../../core/services/reportes.service';
+import { CambioEvento, CambiosService } from '../../../../core/services/cambios.service';
 import { ChartDonutComponent } from '../../../../shared/components/chart-donut/chart-donut';
 import { ChartDato } from '../../../../shared/components/chart.models';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
@@ -20,6 +23,8 @@ import { StatCardComponent } from '../../../../shared/components/stat-card/stat-
 export class ReportesInventarioComponent implements OnInit {
   private readonly reportesService = inject(ReportesService);
   private readonly catalogosService = inject(CatalogosService);
+  private readonly cambios = inject(CambiosService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly filtros = input<ReporteFiltros>({});
 
@@ -46,6 +51,12 @@ export class ReportesInventarioComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.cargarCatalogos();
+    this.cargar();
+    this.escucharCambios();
+  }
+
+  private cargarCatalogos(): void {
     this.catalogosService.categorias().subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -63,8 +74,35 @@ export class ReportesInventarioComponent implements OnInit {
       },
       error: () => undefined,
     });
+  }
 
-    this.cargar();
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('producto_') ||
+              cambio.tipo.startsWith('categoria_') ||
+              cambio.tipo.startsWith('talla_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((cambios) => {
+        if (
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('categoria_') || cambio.tipo.startsWith('talla_'),
+          )
+        ) {
+          this.cargarCatalogos();
+        }
+        if (!this.cargando()) {
+          this.cargar();
+        }
+      });
   }
 
   cargar(): void {
