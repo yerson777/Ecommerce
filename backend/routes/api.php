@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Admin\ComunicacionController;
 use App\Http\Controllers\Api\V1\Admin\CompraController;
 use App\Http\Controllers\Api\V1\Admin\CondicionController;
 use App\Http\Controllers\Api\V1\Admin\ConfiguracionController;
+use App\Http\Controllers\Api\V1\Admin\CambioController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DevolucionController;
 use App\Http\Controllers\Api\V1\Admin\EnvioController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Api\V1\Admin\UsuarioController;
 use App\Http\Controllers\Api\V1\Admin\VentaController;
 use App\Http\Controllers\Api\V1\Store\AuthController as StoreAuthController;
 use App\Http\Controllers\Api\V1\Store\BannerController;
+use App\Http\Controllers\Api\V1\Store\CambioController as StoreCambioController;
 use App\Http\Controllers\Api\V1\Store\CategoriaController;
 use App\Http\Controllers\Api\V1\Store\MiPedidoController;
 use App\Http\Controllers\Api\V1\Store\CheckoutController;
@@ -72,6 +74,9 @@ Route::group(['prefix' => 'v1'], function () {
     Route::prefix('store')->name('store.')->group(function () {
         // Canal de eventos público (SSE) para disponibilidad de prendas.
         Route::get('/eventos/stream', [EventosTiendaController::class, 'stream'])->name('eventos.stream');
+
+        // Cambios públicos (polling liviano) para refrescar la tienda sin SSE.
+        Route::get('/cambios', [StoreCambioController::class, 'index'])->name('cambios.index');
 
         Route::get('/products', [ProductoController::class, 'index'])->name('productos.index');
         Route::get('/products/{id}', [ProductoController::class, 'show'])->name('productos.show');
@@ -148,6 +153,9 @@ Route::group(['prefix' => 'v1'], function () {
         Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
             Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
             Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
+
+            // ==== Cambios (polling liviano para tiempo real) ====
+            Route::get('/cambios', [CambioController::class, 'index'])->name('cambios.index');
 
             // ==== Notificaciones ====
             Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('notificaciones.index');
