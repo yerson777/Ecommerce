@@ -1,17 +1,16 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { interval, Subscription, filter } from 'rxjs';
 import { PedidoPublico } from '../../core/models/pedido';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
-import { EventosTiendaService, EventoTiendaTiempoReal } from '../../core/services/eventos-tienda.service';
 import { cartelEstadoPedido, pedidoPagado } from '../../core/utils/estado-pedido';
 import { formatearPrecio } from '../../core/utils/precio';
 
 const STORAGE_KEY = 'everly_ultimo_pedido';
 const STORAGE_AVISOS_KEY = 'everly_ultimo_pedido_avisos';
+const INTERVALO_REFRESCO_MS = 8000;
+const DELAYS_RESPALDO = [8000, 16000, 30000, 60000];
 
 @Component({
   imports: [CommonModule, RouterLink],
@@ -24,14 +23,15 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   avisos: string[] = [];
 
   private readonly catalogo = inject(CatalogoService);
-  private readonly eventosTienda = inject(EventosTiendaService);
   readonly estadoPedido = computed(() => this.order()?.estado ?? 'pendiente');
   readonly pagoCompletado = computed(() => pedidoPagado(this.order()));
   readonly cartel = computed(() =>
     cartelEstadoPedido(this.estadoPedido(), this.pagoCompletado(), 'confirmacion'),
   );
   readonly duracionReservaHoras = computed(() => this.config.datos().duracion_reserva_horas ?? 24);
-  private refrescoSuscripcion = new Subscription();
+  private refrescoTimer: ReturnType<typeof setTimeout> | null = null;
+  private fallosRefresco = 0;
+  private solicitudEstado = 0;
 
   constructor(
     private readonly router: Router,
@@ -54,12 +54,10 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     this.consultarEstado();
     this.iniciarRefresco();
     this.iniciarListenerVisibilidad();
-    this.escucharEventosPedido();
-    this.eventosTienda.conectar();
   }
 
   ngOnDestroy(): void {
-    this.refrescoSuscripcion.unsubscribe();
+    this.cancelarRefresco();
     window.removeEventListener('visibilitychange', this.onVisibilityChange);
   }
 
@@ -98,35 +96,71 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  private consultarEstado(): void {
+  private consultarEstado(programarSiguiente = false): void {
     const numeroPedido = this.order()?.numero_pedido;
     if (!numeroPedido) {
       return;
     }
+
+    const solicitud = ++this.solicitudEstado;
+    this.cancelarRefresco();
+
     this.catalogo.seguirPedido(numeroPedido).subscribe({
       next: (res) => {
+        if (solicitud !== this.solicitudEstado) {
+          return;
+        }
+        this.fallosRefresco = 0;
         if (res.success && res.data) {
           this.order.set(res.data);
-          if (!this.debeRefrescar()) {
-            this.refrescoSuscripcion.unsubscribe();
-          }
+        }
+        if (!this.debeRefrescar()) {
+          this.cancelarRefresco();
+          return;
+        }
+        if (programarSiguiente) {
+          this.programarRefresco(INTERVALO_REFRESCO_MS);
         }
       },
-      error: () => undefined,
+      error: () => {
+        if (solicitud !== this.solicitudEstado) {
+          return;
+        }
+        this.fallosRefresco = Math.min(this.fallosRefresco + 1, DELAYS_RESPALDO.length - 1);
+        if (programarSiguiente) {
+          this.programarRefresco(DELAYS_RESPALDO[this.fallosRefresco]);
+        }
+      },
     });
   }
 
   private iniciarRefresco(): void {
+    this.programarRefresco(INTERVALO_REFRESCO_MS);
+  }
+
+  private programarRefresco(delay: number): void {
+    this.cancelarRefresco();
     if (!this.debeRefrescar()) {
       return;
     }
-    this.refrescoSuscripcion = interval(30000).subscribe(() => {
+    this.refrescoTimer = setTimeout(() => {
+      this.refrescoTimer = null;
       if (!this.debeRefrescar()) {
-        this.refrescoSuscripcion.unsubscribe();
         return;
       }
-      this.consultarEstado();
-    });
+      if (document.hidden) {
+        this.programarRefresco(INTERVALO_REFRESCO_MS);
+        return;
+      }
+      this.consultarEstado(true);
+    }, delay);
+  }
+
+  private cancelarRefresco(): void {
+    if (this.refrescoTimer !== null) {
+      clearTimeout(this.refrescoTimer);
+      this.refrescoTimer = null;
+    }
   }
 
   private debeRefrescar(): boolean {
@@ -134,27 +168,12 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return estado !== 'completado' && estado !== 'cancelado' && estado !== 'devuelto';
   }
 
-  private escucharEventosPedido(): void {
-    this.eventosTienda.on()
-      .pipe(
-        filter((evt: EventoTiendaTiempoReal) =>
-          evt.tipo === 'pedido_creado' || evt.tipo === 'pedido_estado_cambiado',
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => {
-        if (!this.debeRefrescar()) {
-          return;
-        }
-        this.consultarEstado();
-      });
-  }
-
   private iniciarListenerVisibilidad(): void {
     this.onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        this.consultarEstado();
+      if (document.visibilityState !== 'visible' || !this.debeRefrescar()) {
+        return;
       }
+      this.consultarEstado(true);
     };
     window.addEventListener('visibilitychange', this.onVisibilityChange);
   }
