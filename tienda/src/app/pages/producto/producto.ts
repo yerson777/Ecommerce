@@ -174,7 +174,24 @@ export class ProductoComponent implements OnInit {
         if (solicitud !== this.solicitudRelacionados) {
           return;
         }
-        this.relacionados.set(res.data ?? []);
+        const actual = this.producto();
+        const filtrados = (res.data ?? []).filter((p) => {
+          if (p.id === actual?.id) {
+            return false;
+          }
+          if (p.estado !== 'disponible') {
+            return false;
+          }
+          const categoria = p.categoria?.nombre?.trim().toLowerCase();
+          if (categoria !== 'vestidos' && categoria !== 'enterizos') {
+            return false;
+          }
+          if (!actual?.talla || !p.talla || p.talla.id !== actual.talla.id) {
+            return false;
+          }
+          return true;
+        });
+        this.relacionados.set(filtrados);
         // Espera a que la pista se renderice antes de calcular los límites.
         requestAnimationFrame(() => this.actualizarFlechasRelacionados());
       },

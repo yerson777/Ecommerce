@@ -81,6 +81,9 @@ export class ProveedoresComponent implements OnInit {
   readonly perPage = signal(10);
   readonly cargando = signal(true);
 
+  readonly nombresSugeridos = signal<string[]>([]);
+  readonly ciudadesSugeridas = signal<string[]>([]);
+
   readonly modalAbierto = signal(false);
   readonly editando = signal<Proveedor | null>(null);
   readonly guardando = signal(false);
@@ -99,6 +102,7 @@ export class ProveedoresComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.cargarSugerencias();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -114,6 +118,31 @@ export class ProveedoresComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private cargarSugerencias(): void {
+    this.proveedoresService.listar().subscribe({
+      next: (res) => {
+        const proveedores = res.data ?? [];
+        this.nombresSugeridos.set(this.extraerSugerencias(proveedores, 'nombre'));
+        this.ciudadesSugeridas.set(this.extraerSugerencias(proveedores, 'ciudad'));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
   }
 
   onTextoBusqueda(): void {

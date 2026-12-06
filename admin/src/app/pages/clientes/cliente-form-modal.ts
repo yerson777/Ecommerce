@@ -2,6 +2,7 @@ import { Component, inject, input, OnInit, output, signal } from '@angular/core'
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
 import { Cliente, ClientePayload } from '../../core/models/cliente';
+import { Paginated } from '../../core/models/paginated';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal/modal';
@@ -52,6 +53,10 @@ export class ClienteFormModalComponent implements OnInit {
   readonly errorBanner = signal<string | null>(null);
   readonly errores = signal<Record<string, string[]> | null>(null);
 
+  readonly nombresSugeridos = signal<string[]>([]);
+  readonly ciudadesSugeridas = signal<string[]>([]);
+  readonly direccionesSugeridas = signal<string[]>([]);
+
   ngOnInit(): void {
     const actual = this.cliente();
     this.esEdicion = actual != null;
@@ -67,6 +72,37 @@ export class ClienteFormModalComponent implements OnInit {
       this.forma.motivo_bloqueo = actual.motivo_bloqueo ?? '';
       this.forma.es_prueba = actual.es_prueba ?? false;
     }
+
+    this.cargarSugerencias();
+  }
+
+  private cargarSugerencias(): void {
+    this.clientesService
+      .listar({ page: 1, per_page: 200 })
+      .subscribe({
+        next: (res) => {
+          const pagina = res.data as Paginated<Cliente> | null;
+          const clientes = pagina?.data ?? [];
+          this.nombresSugeridos.set(this.extraerSugerencias(clientes, 'nombre'));
+          this.ciudadesSugeridas.set(this.extraerSugerencias(clientes, 'ciudad'));
+          this.direccionesSugeridas.set(this.extraerSugerencias(clientes, 'direccion'));
+        },
+        error: () => undefined,
+      });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
   }
 
   errorDe(campo: string): string | undefined {

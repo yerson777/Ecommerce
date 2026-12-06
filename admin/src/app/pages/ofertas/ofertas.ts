@@ -106,6 +106,8 @@ export class OfertasComponent implements OnInit {
   readonly perPage = signal(10);
   readonly cargando = signal(true);
 
+  readonly nombresSugeridos = signal<string[]>([]);
+
   readonly categorias = signal<CategoriaRef[]>([]);
 
   readonly modalAbierto = signal(false);
@@ -129,6 +131,7 @@ export class OfertasComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarCategorias();
+    this.cargarSugerencias();
     this.revisarParametros();
 
     this.buscarSubscription = this.buscar$
@@ -145,6 +148,30 @@ export class OfertasComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.buscarSubscription?.unsubscribe();
+  }
+
+  private cargarSugerencias(): void {
+    this.ofertasService.listar().subscribe({
+      next: (res) => {
+        const ofertas = res.data ?? [];
+        this.nombresSugeridos.set(this.extraerSugerencias(ofertas, 'nombre'));
+      },
+      error: () => undefined,
+    });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
   }
 
   onTextoBusqueda(): void {

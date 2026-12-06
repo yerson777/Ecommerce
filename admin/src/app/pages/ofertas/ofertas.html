@@ -159,7 +159,13 @@
             placeholder="Ej: Liquidación de verano"
             [(ngModel)]="form.nombre"
             autocomplete="off"
+            list="datalist-nombre-oferta"
           />
+          <datalist id="datalist-nombre-oferta">
+            @for (sugerencia of nombresSugeridos(); track sugerencia) {
+              <option [value]="sugerencia">{{ sugerencia }}</option>
+            }
+          </datalist>
         </div>
 
         <div class="field">

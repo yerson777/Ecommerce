@@ -2,6 +2,7 @@ import { Component, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../core/models/api-response';
 import { IngresoManualPayload, Movimiento } from '../../core/models/caja';
+import { Paginated } from '../../core/models/paginated';
 import { CajaService } from '../../core/services/caja.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal/modal';
@@ -27,6 +28,39 @@ export class IngresoManualModalComponent {
   readonly guardando = signal(false);
   readonly errorBanner = signal<string | null>(null);
   readonly errores = signal<Record<string, string[]> | null>(null);
+
+  readonly descripcionesSugeridas = signal<string[]>([]);
+
+  constructor() {
+    this.cargarSugerencias();
+  }
+
+  private cargarSugerencias(): void {
+    this.cajaService
+      .listar({ page: 1, per_page: 200 })
+      .subscribe({
+        next: (res) => {
+          const pagina = res.data as Paginated<Movimiento> | null;
+          const movimientos = pagina?.data ?? [];
+          this.descripcionesSugeridas.set(this.extraerSugerencias(movimientos, 'descripcion'));
+        },
+        error: () => undefined,
+      });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
+  }
 
   guardar(): void {
     if (!this.descripcion.trim()) {

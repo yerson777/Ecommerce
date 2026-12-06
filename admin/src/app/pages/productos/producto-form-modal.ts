@@ -13,6 +13,7 @@ import {
   TONO_ESTADO,
 } from '../../core/models/producto';
 import { ImagenesService } from '../../core/services/imagenes.service';
+import { Paginated } from '../../core/models/paginated';
 import { ProductosService } from '../../core/services/productos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -99,6 +100,10 @@ export class ProductoFormModalComponent implements OnInit {
   readonly errores = signal<Record<string, string[]> | null>(null);
   readonly imagenesPendientes = signal<ImagenPendiente[]>([]);
 
+  readonly nombresSugeridos = signal<string[]>([]);
+  readonly coloresSugeridos = signal<string[]>([]);
+  readonly medidasSugeridas = signal<string[]>([]);
+
   @ViewChild('campoCodigo') private campoCodigo?: ElementRef<HTMLInputElement>;
   @ViewChild('campoNombre') private campoNombre?: ElementRef<HTMLInputElement>;
   @ViewChild('campoCategoria') private campoCategoria?: ElementRef<HTMLSelectElement>;
@@ -144,6 +149,36 @@ export class ProductoFormModalComponent implements OnInit {
     }
 
     this.readonly = this.soloLectura();
+    this.cargarSugerencias();
+  }
+
+  private cargarSugerencias(): void {
+    this.productosService
+      .listar({ page: 1, per_page: 200 })
+      .subscribe({
+        next: (res) => {
+          const pagina = res.data as Paginated<Producto> | null;
+          const productos = pagina?.data ?? [];
+          this.nombresSugeridos.set(this.extraerSugerencias(productos, 'nombre'));
+          this.coloresSugeridos.set(this.extraerSugerencias(productos, 'color'));
+          this.medidasSugeridas.set(this.extraerSugerencias(productos, 'medidas'));
+        },
+        error: () => undefined,
+      });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
   }
 
   errorDe(campo: string): string | undefined {
