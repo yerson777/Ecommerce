@@ -1,13 +1,11 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, DestroyRef, ElementRef, HostListener, inject, OnInit, signal } from '@angular/core';
-import { interval, debounceTime, filter } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { Router } from '@angular/router';
 import { Notificacion, NotificacionesService } from '../../../core/services/notificaciones.service';
-import { EventosService, EventoTiempoReal } from '../../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../../core/services/cambios.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { IconComponent } from '../icon/icon';
-
-const REFRESCO_MS = 15000;
 
 const ICONO_POR_TIPO: Record<string, string> = {
   pedido_creado: 'package',
@@ -31,7 +29,7 @@ const ICONO_POR_TIPO: Record<string, string> = {
 })
 export class NotificationCenterComponent implements OnInit {
   private readonly notificacionesService = inject(NotificacionesService);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -46,13 +44,17 @@ export class NotificationCenterComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
-    interval(REFRESCO_MS)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.cargar());
 
-    this.eventos.on()
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) => evt.tipo !== 'conectado' && evt.tipo !== 'heartbeat'),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('notificacion_') ||
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('pago_'),
+          ),
+        ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
       )

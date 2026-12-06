@@ -1,9 +1,10 @@
-import { Component, ElementRef, HostListener, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon/icon';
 import { ToastContainerComponent } from '../../shared/components/toast-container/toast-container';
 import { AuthService } from '../../core/services/auth.service';
+import { CambiosService } from '../../core/services/cambios.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
 
 @Component({
@@ -13,8 +14,9 @@ import { ConfiguracionService } from '../../core/services/configuracion.service'
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
-export class LayoutComponent implements OnInit {
+export class LayoutComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly cambios = inject(CambiosService);
   private readonly router = inject(Router);
   private readonly config = inject(ConfiguracionService);
 
@@ -81,6 +83,11 @@ export class LayoutComponent implements OnInit {
     if (!this.usuario()) {
       this.auth.cargarUsuario();
     }
+    this.cambios.iniciar();
+  }
+
+  ngOnDestroy(): void {
+    this.cambios.detener();
   }
 
   private actualizarGrupoPorRuta(url: string): void {

@@ -2,8 +2,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../core/utils/formato';
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { interval, filter, debounceTime } from 'rxjs';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { filter, debounceTime } from 'rxjs';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { ReportesService } from '../../core/services/reportes.service';
 import { DashboardResumen, PedidoPorAtender } from '../../core/models/dashboard';
@@ -65,7 +65,7 @@ export class DashboardComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly reportesService = inject(ReportesService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   readonly datos = signal<DashboardResumen | null>(null);
   readonly cargando = signal(true);
@@ -86,25 +86,21 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarGrafico();
-    this.aplicarRefrescoAutomatico();
-    this.escucharEventos();
+    this.escucharCambios();
   }
 
-  private aplicarRefrescoAutomatico(): void {
-    interval(30000)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (!this.cargando()) {
-          this.cargar();
-        }
-      });
-  }
-
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) =>
-          evt.tipo.startsWith('pedido_') || evt.tipo.startsWith('pago_'),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('pago_') ||
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('reserva_') ||
+              cambio.tipo.startsWith('producto_'),
+          ),
         ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),

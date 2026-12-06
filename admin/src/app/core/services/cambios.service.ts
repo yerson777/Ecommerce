@@ -60,6 +60,7 @@ export class CambiosService {
     }
 
     this.fallos = 0;
+    this.version.set(null);
   }
 
   private reiniciarTimer(delay: number | null): void {
