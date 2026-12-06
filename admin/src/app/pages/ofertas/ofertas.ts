@@ -157,7 +157,7 @@ export class OfertasComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-<<<<<<< HEAD
+
   private cargarSugerencias(): void {
     this.ofertasService.listar().subscribe({
       next: (res) => {
@@ -180,7 +180,8 @@ export class OfertasComponent implements OnInit {
       resultado.push(valor);
     }
     return resultado;
-=======
+  }
+
   private escucharCambios(): void {
     this.cambios.cambios$
       .pipe(
@@ -203,7 +204,7 @@ export class OfertasComponent implements OnInit {
           this.cargarCategorias();
         }
       });
->>>>>>> aef984f4b371732a844c35f5b706797511d6f77c
+
   }
 
   onTextoBusqueda(): void {

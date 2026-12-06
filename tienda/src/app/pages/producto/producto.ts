@@ -218,7 +218,9 @@ export class ProductoComponent implements OnInit {
     if (!pista) {
       return;
     }
-    pista.scrollBy({ left: direccion * pista.clientWidth, behavior: 'smooth' });
+    const maxScroll = Math.max(0, pista.scrollWidth - pista.clientWidth);
+    const destino = Math.min(Math.max(0, pista.scrollLeft + direccion * pista.clientWidth), maxScroll);
+    pista.scrollTo({ left: destino, behavior: 'smooth' });
   }
 
   actualizarFlechasRelacionados(): void {

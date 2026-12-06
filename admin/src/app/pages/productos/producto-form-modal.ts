@@ -150,7 +150,9 @@ export class ProductoFormModalComponent implements OnInit {
     }
 
     this.readonly = this.soloLectura();
-    this.cargarSugerencias();
+    if (this.nombresSugeridos().length === 0) {
+      this.cargarSugerencias();
+    }
   }
 
   private cargarSugerencias(): void {

@@ -21,12 +21,8 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-<<<<<<< HEAD
 import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
-=======
 import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
->>>>>>> aef984f4b371732a844c35f5b706797511d6f77c
 
 interface Formulario {
   nombre: string;
@@ -112,11 +108,8 @@ export class ProveedoresComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
-<<<<<<< HEAD
     this.cargarSugerencias();
-=======
     this.escucharCambios();
->>>>>>> aef984f4b371732a844c35f5b706797511d6f77c
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -134,7 +127,6 @@ export class ProveedoresComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-<<<<<<< HEAD
   private cargarSugerencias(): void {
     this.proveedoresService.listar().subscribe({
       next: (res) => {
@@ -158,7 +150,8 @@ export class ProveedoresComponent implements OnInit {
       resultado.push(valor);
     }
     return resultado;
-=======
+  }
+
   private escucharCambios(): void {
     this.cambios.cambios$
       .pipe(
@@ -171,7 +164,6 @@ export class ProveedoresComponent implements OnInit {
           this.cargar();
         }
       });
->>>>>>> aef984f4b371732a844c35f5b706797511d6f77c
   }
 
   onTextoBusqueda(): void {

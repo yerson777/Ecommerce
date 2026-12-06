@@ -231,8 +231,14 @@ img {
   border-radius: 999px;
   padding: 0.4rem 0.85rem;
   font-size: 0.88rem;
+  color: var(--text);
+  font: inherit;
   cursor: pointer;
   transition: all 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-fill-color: var(--text);
 }
 
 .chip:hover {

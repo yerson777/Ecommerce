@@ -336,6 +336,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
   padding-bottom: 0.25rem;
 }
 

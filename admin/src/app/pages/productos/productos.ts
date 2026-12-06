@@ -86,7 +86,7 @@ export class ProductosComponent implements OnInit {
   });
 
   readonly pagina = signal(1);
-  readonly perPage = signal(10);
+  readonly perPage = signal(15);
   readonly resultados = signal<Paginated<Producto> | null>(null);
   readonly cargando = signal(true);
 
@@ -108,8 +108,8 @@ export class ProductosComponent implements OnInit {
   private buscarSubscription: Subscription | null = null;
 
   ngOnInit(): void {
-    this.cargarCatalogos();
     this.cargar();
+    this.cargarCatalogos();
     this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
