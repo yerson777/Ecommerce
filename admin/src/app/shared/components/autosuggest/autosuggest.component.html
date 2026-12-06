@@ -1,0 +1,25 @@
+<div class="autosuggest-wrapper">
+  <input
+    #inputAutosuggest
+    class="input"
+    type="text"
+    [(ngModel)]="texto"
+    (input)="abrir()"
+    (keydown.enter)="enter()"
+    (keydown.arrowdown)="bajar()"
+    (keydown.arrowup)="subir()"
+    (keydown.escape)="cerrar()"
+    (focus)="abrir()"
+    [attr.placeholder]="'Buscar...'"
+  />
+  <div *ngIf="abiertas() && filtro().length > 0" class="sugerencias-lista">
+    <div
+      *ngFor="let s of filtro(); let i = index"
+      class="sugerencia"
+      [class.activa]="i === indice()"
+      (click)="seleccionar(s)"
+    >
+      {{ s }}
+    </div>
+  </div>
+</div>

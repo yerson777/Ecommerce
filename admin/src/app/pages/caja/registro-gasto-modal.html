@@ -6,15 +6,7 @@
 
     <div class="field">
       <label>Concepto *</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="concepto"
-          name="concepto"
-          maxlength="255"
-          placeholder="Ej. Envío de paquetes, publicidad…"
-          autocomplete="off"
-        />
+        <app-autosuggest [(valor)]="concepto" [sugerencias]="conceptosSugeridos()"></app-autosuggest>
       @if (errorDe('concepto')) {
         <span class="field-error">{{ errorDe('concepto') }}</span>
       }
@@ -72,7 +64,7 @@
 
       <div class="field field-full">
         <label>Observación</label>
-        <textarea class="textarea" [(ngModel)]="observacion" name="observacion" maxlength="1000"></textarea>
+        <app-autosuggest [(valor)]="observacion" [sugerencias]="observacionesSugeridas()"></app-autosuggest>
         @if (errorDe('observacion')) {
           <span class="field-error">{{ errorDe('observacion') }}</span>
         }

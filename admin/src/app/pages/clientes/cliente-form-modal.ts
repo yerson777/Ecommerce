@@ -6,6 +6,7 @@ import { Paginated } from '../../core/models/paginated';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal/modal';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 
 interface FormaCliente {
   nombre: string;
@@ -20,7 +21,7 @@ interface FormaCliente {
 }
 
 @Component({
-  imports: [FormsModule, ModalComponent],
+  imports: [FormsModule, ModalComponent, AutosuggestComponent],
   selector: 'app-cliente-form-modal',
   standalone: true,
   styleUrl: './cliente-form-modal.scss',

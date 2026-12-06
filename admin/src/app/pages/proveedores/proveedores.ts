@@ -19,6 +19,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
 
 interface Formulario {
@@ -60,6 +61,7 @@ interface FiltrosVista {
     NotificationCenterComponent,
     PaginatorComponent,
     SpinnerComponent,
+    AutosuggestComponent,
   ],
   selector: 'app-proveedores',
   standalone: true,

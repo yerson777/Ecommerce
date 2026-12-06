@@ -6,21 +6,7 @@
 
     <div class="field">
       <label>Descripción *</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="descripcion"
-          name="descripcion"
-          maxlength="191"
-          placeholder="Ej. Aporte de capital, devolución de proveedor…"
-          autocomplete="off"
-          list="datalist-descripcion"
-        />
-        <datalist id="datalist-descripcion">
-          @for (sugerencia of descripcionesSugeridas(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="descripcion" [sugerencias]="descripcionesSugeridas()"></app-autosuggest>
       @if (errorDe('descripcion')) {
         <span class="field-error">{{ errorDe('descripcion') }}</span>
       }

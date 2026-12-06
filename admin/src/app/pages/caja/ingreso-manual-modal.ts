@@ -6,9 +6,10 @@ import { Paginated } from '../../core/models/paginated';
 import { CajaService } from '../../core/services/caja.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal/modal';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 
 @Component({
-  imports: [FormsModule, ModalComponent],
+  imports: [FormsModule, ModalComponent, AutosuggestComponent],
   selector: 'app-ingreso-manual-modal',
   standalone: true,
   styleUrl: './ingreso-manual-modal.scss',

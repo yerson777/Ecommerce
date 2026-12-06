@@ -5,11 +5,13 @@ import { ApiError } from '../../core/models/api-response';
 import { CajaService } from '../../core/services/caja.service';
 import { CategoriaGastoRef, Gasto, GastoPayload } from '../../core/models/caja';
 import { MetodoPagoRef } from '../../core/models/pago';
+import { Paginated } from '../../core/models/paginated';
 import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal/modal';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 
 @Component({
-  imports: [FormsModule, ModalComponent],
+  imports: [FormsModule, ModalComponent, AutosuggestComponent],
   selector: 'app-registro-gasto-modal',
   standalone: true,
   styleUrl: './registro-gasto-modal.scss',
@@ -35,6 +37,41 @@ export class RegistroGastoModalComponent {
   readonly guardando = signal(false);
   readonly errorBanner = signal<string | null>(null);
   readonly errores = signal<Record<string, string[]> | null>(null);
+
+  readonly conceptosSugeridos = signal<string[]>([]);
+  readonly observacionesSugeridas = signal<string[]>([]);
+
+  ngOnInit(): void {
+    this.cargarSugerencias();
+  }
+
+  private cargarSugerencias(): void {
+    this.cajaService
+      .listar({ page: 1, per_page: 200 })
+      .subscribe({
+        next: (res) => {
+          const pagina = res.data as Paginated<Gasto> | null;
+          const movimientos = pagina?.data ?? [];
+          this.conceptosSugeridos.set(this.extraerSugerencias(movimientos, 'concepto'));
+          this.observacionesSugeridas.set(this.extraerSugerencias(movimientos, 'observacion'));
+        },
+        error: () => undefined,
+      });
+  }
+
+  private extraerSugerencias<T>(items: T[], campo: keyof T): string[] {
+    const visto = new Set<string>();
+    const resultado: string[] = [];
+    for (const item of items) {
+      const valor = String(item[campo] ?? '').trim();
+      if (!valor) continue;
+      const clave = valor.toLowerCase();
+      if (visto.has(clave)) continue;
+      visto.add(clave);
+      resultado.push(valor);
+    }
+    return resultado;
+  }
 
   guardar(): void {
     if (!this.concepto.trim()) {

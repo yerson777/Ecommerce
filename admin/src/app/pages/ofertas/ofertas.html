@@ -153,19 +153,7 @@
       <div class="form-grid">
         <div class="field field-full">
           <label>Nombre</label>
-          <input
-            class="input"
-            type="text"
-            placeholder="Ej: Liquidación de verano"
-            [(ngModel)]="form.nombre"
-            autocomplete="off"
-            list="datalist-nombre-oferta"
-          />
-          <datalist id="datalist-nombre-oferta">
-            @for (sugerencia of nombresSugeridos(); track sugerencia) {
-              <option [value]="sugerencia">{{ sugerencia }}</option>
-            }
-          </datalist>
+          <app-autosuggest [(valor)]="form.nombre" [sugerencias]="nombresSugeridos()"></app-autosuggest>
         </div>
 
         <div class="field">

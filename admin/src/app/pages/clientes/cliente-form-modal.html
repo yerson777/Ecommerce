@@ -11,12 +11,7 @@
     <div class="form-grid">
       <div class="field field-full">
         <label>Nombre *</label>
-        <input class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" autocomplete="off" list="datalist-nombre-cliente" />
-        <datalist id="datalist-nombre-cliente">
-          @for (sugerencia of nombresSugeridos(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="forma.nombre" [sugerencias]="nombresSugeridos()"></app-autosuggest>
         @if (errorDe('nombre')) {
           <span class="field-error">{{ errorDe('nombre') }}</span>
         }
@@ -40,22 +35,12 @@
 
       <div class="field">
         <label>Ciudad</label>
-        <input class="input" type="text" [(ngModel)]="forma.ciudad" name="ciudad" maxlength="150" autocomplete="off" list="datalist-ciudad-cliente" />
-        <datalist id="datalist-ciudad-cliente">
-          @for (sugerencia of ciudadesSugeridas(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="forma.ciudad" [sugerencias]="ciudadesSugeridas()"></app-autosuggest>
       </div>
 
       <div class="field">
         <label>Dirección</label>
-        <input class="input" type="text" [(ngModel)]="forma.direccion" name="direccion" autocomplete="off" list="datalist-direccion-cliente" />
-        <datalist id="datalist-direccion-cliente">
-          @for (sugerencia of direccionesSugeridas(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="forma.direccion" [sugerencias]="direccionesSugeridas()"></app-autosuggest>
       </div>
 
       <div class="field field-full">

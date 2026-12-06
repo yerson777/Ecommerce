@@ -27,6 +27,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 
 interface Formulario {
   nombre: string;
@@ -78,6 +79,7 @@ function aLocalInput(iso: string | null | undefined): string {
     NotificationCenterComponent,
     PaginatorComponent,
     SpinnerComponent,
+    AutosuggestComponent,
   ],
   selector: 'app-ofertas',
   standalone: true,

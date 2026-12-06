@@ -164,12 +164,7 @@
       <div class="form-grid">
       <div class="field field-full">
         <label>Nombre</label>
-        <input class="input" type="text" placeholder="Ej: Bazar Central" [(ngModel)]="form.nombre" autocomplete="off" list="datalist-nombre-proveedor" />
-        <datalist id="datalist-nombre-proveedor">
-          @for (sugerencia of nombresSugeridos(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="form.nombre" [sugerencias]="nombresSugeridos()"></app-autosuggest>
       </div>
 
         <div class="field">
@@ -183,12 +178,7 @@
 
       <div class="field">
         <label>Ciudad</label>
-        <input class="input" type="text" [(ngModel)]="form.ciudad" autocomplete="off" list="datalist-ciudad-proveedor" />
-        <datalist id="datalist-ciudad-proveedor">
-          @for (sugerencia of ciudadesSugeridas(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="form.ciudad" [sugerencias]="ciudadesSugeridas()"></app-autosuggest>
       </div>
 
         <div class="field">

@@ -19,12 +19,10 @@
 
       <div class="field" [class.campo-con-error]="errorDe('nombre')">
         <label>Nombre *</label>
-        <input #campoNombre class="input" type="text" [(ngModel)]="forma.nombre" name="nombre" maxlength="255" (input)="onCampoCambiado()" autocomplete="off" list="datalist-nombre" [attr.aria-describedby]="errorDe('nombre') ? 'error-nombre' : null" />
-        <datalist id="datalist-nombre">
-          @for (sugerencia of nombresSugeridos(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest
+          [(valor)]="forma.nombre"
+          [sugerencias]="nombresSugeridos()"
+        ></app-autosuggest>
         @if (errorDe('nombre')) {
           <span class="field-error error-campo" id="error-nombre" role="alert">{{ errorDe('nombre') }}</span>
         }
@@ -71,12 +69,7 @@
 
       <div class="field">
         <label>Color</label>
-        <input class="input" type="text" [(ngModel)]="forma.color" name="color" maxlength="100" autocomplete="off" list="datalist-color" />
-        <datalist id="datalist-color">
-          @for (sugerencia of coloresSugeridos(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
+        <app-autosuggest [(valor)]="forma.color" [sugerencias]="coloresSugeridos()"></app-autosuggest>
       </div>
 
       <div class="field">
@@ -94,24 +87,7 @@
 
       <div class="field">
         <label>Medidas</label>
-        <input
-          class="input"
-          type="text"
-          [(ngModel)]="forma.medidas"
-          name="medidas"
-          maxlength="255"
-          placeholder="Ej: busto 90, cintura 70, largo 120"
-          autocomplete="off"
-          list="datalist-medidas"
-        />
-        <datalist id="datalist-medidas">
-          @for (sugerencia of medidasSugeridas(); track sugerencia) {
-            <option [value]="sugerencia">{{ sugerencia }}</option>
-          }
-        </datalist>
-        @if (errorDe('medidas')) {
-          <span class="field-error">{{ errorDe('medidas') }}</span>
-        }
+        <app-autosuggest [(valor)]="forma.medidas" [sugerencias]="medidasSugeridas()"></app-autosuggest>
       </div>
 
       <div class="field">

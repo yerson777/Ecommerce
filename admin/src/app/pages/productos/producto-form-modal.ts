@@ -19,6 +19,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { IconComponent } from '../../shared/components/icon/icon';
 import { ModalComponent } from '../../shared/components/modal/modal';
+import { AutosuggestComponent } from '../../shared/components/autosuggest/autosuggest.component';
 
 type EstadoRevision = 'correcta' | 'ligera' | 'fuerte';
 
@@ -54,7 +55,7 @@ interface FormaProducto {
 }
 
 @Component({
-  imports: [FormsModule, BadgeComponent, IconComponent, ModalComponent],
+  imports: [FormsModule, BadgeComponent, IconComponent, ModalComponent, AutosuggestComponent],
   selector: 'app-producto-form-modal',
   standalone: true,
   styleUrl: './producto-form-modal.scss',
