@@ -15,7 +15,7 @@ import {
 } from '../../core/models/venta';
 import { Paginated } from '../../core/models/paginated';
 import { ApiResponse } from '../../core/models/api-response';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
@@ -58,7 +58,7 @@ export class VentasComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   readonly filtros = signal({
     busqueda: '',
@@ -98,7 +98,7 @@ export class VentasComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
-    this.escucharEventos();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -116,11 +116,16 @@ export class VentasComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) =>
-          evt.tipo.startsWith('pedido_') || evt.tipo.startsWith('pago_'),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('pago_'),
+          ),
         ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),

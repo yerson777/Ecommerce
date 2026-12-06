@@ -18,7 +18,7 @@ import {
   ETIQUETA_ESTADO_PAGO_PEDIDO,
   TONO_ESTADO_PAGO_PEDIDO,
 } from '../../core/models/pedido';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { PagosService } from '../../core/services/pagos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
@@ -30,13 +30,6 @@ import { PaginatorComponent } from '../../shared/components/paginator/paginator'
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 import { RegistroPagoModalComponent } from './registro-pago-modal';
 
-const TIPOS_PAGO = [
-  'pago_registrado',
-  'pago_confirmado',
-  'pago_anulado',
-  'pago_comprobante_adjuntado',
-  'saldo_pendiente',
-];
 import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 function esEstadoPago(estado: string): estado is EstadoPago {
@@ -99,7 +92,7 @@ export class PagosComponent implements OnInit {
   readonly mostrarPorCobrar = signal(false);
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   private readonly buscar$ = new Subject<string>();
   private buscarSubscription: Subscription | null = null;
@@ -109,7 +102,7 @@ export class PagosComponent implements OnInit {
     this.cargar();
     this.cargarPorCobrar();
 
-    this.escucharEventos();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -203,10 +196,17 @@ export class PagosComponent implements OnInit {
     });
   }
 
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) => TIPOS_PAGO.includes(evt.tipo)),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('pago_') ||
+              cambio.tipo.startsWith('pedido_') ||
+              cambio.tipo.startsWith('venta_'),
+          ),
+        ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
       )

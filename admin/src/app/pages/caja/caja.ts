@@ -16,7 +16,7 @@ import {
 import { Paginated } from '../../core/models/paginated';
 import { CategoriaGastoRef } from '../../core/models/caja';
 import { MetodoPagoRef } from '../../core/models/pago';
-import { EventosService, EventoTiempoReal } from '../../core/services/eventos.service';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CajaService } from '../../core/services/caja.service';
 import { PagosService } from '../../core/services/pagos.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -58,7 +58,7 @@ export class CajaComponent implements OnInit {
   private readonly pagosService = inject(PagosService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eventos = inject(EventosService);
+  private readonly cambios = inject(CambiosService);
 
   readonly saldo = signal<SaldoCaja | null>(null);
   readonly saldoPeriodo = signal<SaldoCaja | null>(null);
@@ -93,7 +93,7 @@ export class CajaComponent implements OnInit {
     this.cargarCatalogo();
     this.fechaCierre = new Date().toISOString().slice(0, 10);
     this.cargarTodo();
-    this.escucharEventos();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -111,10 +111,19 @@ export class CajaComponent implements OnInit {
     this.buscarSubscription?.unsubscribe();
   }
 
-  private escucharEventos(): void {
-    this.eventos.on()
+  private escucharCambios(): void {
+    this.cambios.cambios$
       .pipe(
-        filter((evt: EventoTiempoReal) => evt.tipo.startsWith('pago_')),
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('pago_') ||
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('caja_') ||
+              cambio.tipo.startsWith('compra_') ||
+              cambio.tipo.startsWith('devolucion_'),
+          ),
+        ),
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
       )

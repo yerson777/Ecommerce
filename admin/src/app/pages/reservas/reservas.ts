@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatearMoneda } from '../../core/utils/formato';
 import { FormsModule } from '@angular/forms';
 import { ApiResponse } from '../../core/models/api-response';
@@ -9,6 +10,7 @@ import {
   Reserva,
   TONO_ESTADO_RESERVA,
 } from '../../core/models/reserva';
+import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { ReservasService } from '../../core/services/reservas.service';
@@ -20,7 +22,7 @@ import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of, map, Subject, Subscription, filter } from 'rxjs';
 
 interface CrearEstado {
   abierto: boolean;
@@ -60,6 +62,8 @@ export class ReservasComponent implements OnInit {
   private readonly productosService = inject(ProductosService);
   private readonly clientesService = inject(ClientesService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cambios = inject(CambiosService);
 
   readonly filtros = signal({ busqueda: '', estado: '' as string });
 
@@ -101,6 +105,7 @@ export class ReservasComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogos();
     this.cargar();
+    this.escucharCambios();
 
     this.buscarSubscription = this.buscar$
       .pipe(
@@ -214,6 +219,27 @@ export class ReservasComponent implements OnInit {
           this.cargando.set(false);
           this.toast.error(err.message ?? 'No se pudieron cargar las reservas.');
         },
+      });
+  }
+
+  private escucharCambios(): void {
+    this.cambios.cambios$
+      .pipe(
+        filter((cambios: CambioEvento[]) =>
+          cambios.some(
+            (cambio) =>
+              cambio.tipo.startsWith('reserva_') ||
+              cambio.tipo.startsWith('venta_') ||
+              cambio.tipo.startsWith('pedido_'),
+          ),
+        ),
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (!this.cargando()) {
+          this.cargar();
+        }
       });
   }
 
