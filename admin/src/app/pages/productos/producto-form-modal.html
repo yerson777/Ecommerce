@@ -20,7 +20,8 @@
       <div class="field" [class.campo-con-error]="errorDe('nombre')">
         <label>Nombre *</label>
         <app-autosuggest
-          [(valor)]="forma.nombre"
+          [valor]="forma.nombre"
+          (valorChange)="onNombreCambiado($event)"
           [sugerencias]="nombresSugeridos()"
         ></app-autosuggest>
         @if (errorDe('nombre')) {

@@ -3,13 +3,16 @@
     #inputAutosuggest
     class="input"
     type="text"
-    [(ngModel)]="texto"
-    (input)="abrir()"
+    [ngModel]="texto()"
+    (ngModelChange)="onTextoCambiado($event)"
     (keydown.enter)="enter()"
     (keydown.arrowdown)="bajar()"
     (keydown.arrowup)="subir()"
     (keydown.escape)="cerrar()"
+    (keydown.tab)="cerrar()"
     (focus)="abrir()"
+    (blur)="onBlur()"
+    autocomplete="off"
     [attr.placeholder]="'Buscar...'"
   />
   <div *ngIf="abiertas() && filtro().length > 0" class="sugerencias-lista">
@@ -17,6 +20,7 @@
       *ngFor="let s of filtro(); let i = index"
       class="sugerencia"
       [class.activa]="i === indice()"
+      (mousedown)="$event.preventDefault()"
       (click)="seleccionar(s)"
     >
       {{ s }}

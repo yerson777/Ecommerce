@@ -258,6 +258,11 @@ export class ProductoFormModalComponent implements OnInit {
     }
   }
 
+  onNombreCambiado(valor: string): void {
+    this.forma.nombre = valor;
+    this.onCampoCambiado();
+  }
+
   guardar(otra = false): void {
     const f = this.forma;
     const categoriaId = f.categoria_id;

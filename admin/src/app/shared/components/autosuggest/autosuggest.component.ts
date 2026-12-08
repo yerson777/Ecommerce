@@ -4,8 +4,11 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  OnChanges,
+  OnDestroy,
   Output,
   signal,
+  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -18,7 +21,7 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './autosuggest.component.scss',
   templateUrl: './autosuggest.component.html',
 })
-export class AutosuggestComponent {
+export class AutosuggestComponent implements OnChanges, OnDestroy {
   @Input() sugerencias: string[] = [];
   @Input() valor = '';
   @Input() minLetras = 2;
@@ -32,6 +35,23 @@ export class AutosuggestComponent {
   readonly abiertas = signal(false);
   readonly filtro = signal<string[]>([]);
   readonly indice = signal(-1);
+
+  private cerrarTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(private readonly host: ElementRef<HTMLElement>) {}
+
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios['valor'] && this.valor !== this.texto()) {
+      this.texto.set(this.valor ?? '');
+    }
+  }
+
+  onTextoCambiado(valor: string): void {
+    this.texto.set(valor);
+    this.valor = valor;
+    this.valorChange.emit(valor);
+    this.abrir();
+  }
 
   private normalizar(texto: string): string {
     return texto
@@ -70,14 +90,31 @@ export class AutosuggestComponent {
 
   @HostListener('document:click', ['$event.target'])
   onClickOutside(target: EventTarget | null): void {
-    const el = this.inputRef?.nativeElement;
-    if (!el || !target || !el.contains(target as Node)) return;
+    if (!(target instanceof Node)) return;
+    if (this.host.nativeElement.contains(target)) return;
     this.cerrar();
   }
 
   abrir(): void {
+    this.cancelarCierre();
     this.abiertas.set(true);
     this.aplicarFiltro();
+  }
+
+  onBlur(): void {
+    this.cancelarCierre();
+    this.cerrarTimer = setTimeout(() => this.cerrar(), 150);
+  }
+
+  ngOnDestroy(): void {
+    this.cancelarCierre();
+  }
+
+  private cancelarCierre(): void {
+    if (this.cerrarTimer !== undefined) {
+      clearTimeout(this.cerrarTimer);
+      this.cerrarTimer = undefined;
+    }
   }
 
   cerrar(): void {
