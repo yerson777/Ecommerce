@@ -271,7 +271,6 @@ export class ProductoComponent implements OnInit {
     if (evento.pointerType !== 'mouse') {
       return;
     }
-    this.zoomActivo.set(true);
     this.onZoomMover(evento);
   }
 
@@ -285,18 +284,38 @@ export class ProductoComponent implements OnInit {
       return;
     }
 
+    const imagen = origen.querySelector<HTMLImageElement>('img.foto-grande');
     const rect = origen.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) {
+    if (!imagen || rect.width === 0 || rect.height === 0 || !imagen.naturalWidth || !imagen.naturalHeight) {
       return;
     }
 
-    const x = this.acotar((evento.clientX - rect.left) / rect.width, 0, 1);
-    const y = this.acotar((evento.clientY - rect.top) / rect.height, 0, 1);
+    const escala = Math.min(rect.width / imagen.naturalWidth, rect.height / imagen.naturalHeight);
+    const anchoVisible = imagen.naturalWidth * escala;
+    const altoVisible = imagen.naturalHeight * escala;
+    const offsetX = (rect.width - anchoVisible) / 2;
+    const offsetY = (rect.height - altoVisible) / 2;
+
+    const mx = evento.clientX - rect.left;
+    const my = evento.clientY - rect.top;
+
+    const dentro =
+      mx >= offsetX && mx <= offsetX + anchoVisible &&
+      my >= offsetY && my <= offsetY + altoVisible;
+
+    if (!dentro) {
+      this.zoomActivo.set(false);
+      this.zoomImagenEstilo.set({});
+      return;
+    }
+
+    const x = this.acotar((mx - offsetX) / anchoVisible, 0, 1);
+    const y = this.acotar((my - offsetY) / altoVisible, 0, 1);
 
     this.zoomActivo.set(true);
     this.zoomImagenEstilo.set({
       'transform-origin': `${x * 100}% ${y * 100}%`,
-      transform: 'scale(3)',
+      transform: 'scale(2)',
     });
   }
 
