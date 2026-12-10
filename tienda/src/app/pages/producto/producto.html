@@ -137,7 +137,10 @@
                 </span>
               </div>
               <div class="rel-body">
-                <div class="rel-meta">{{ item.codigo }}</div>
+                <div class="rel-meta">
+                  {{ item.codigo }}
+                  <span *ngIf="item.talla?.nombre"> · Talla {{ item.talla?.nombre }}</span>
+                </div>
                 <div class="rel-nombre">{{ item.nombre }}</div>
                 <div class="rel-precio" *ngIf="tieneOferta(item)">
                   <span class="precio-tachado">{{ formatearPrecio(item.precio) }}</span>

@@ -40,6 +40,7 @@ export class Header implements OnDestroy {
 
     effect(() => {
       const abierto = this.menuAbierto();
+      document.body.style.overflow = abierto ? 'hidden' : '';
       if (abierto) {
         document.addEventListener('pointerdown', this.onDocumentPointerDown);
         document.addEventListener('keydown', this.onDocumentKeyDown);
@@ -92,6 +93,7 @@ export class Header implements OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('pointerdown', this.onDocumentPointerDown);
     document.removeEventListener('keydown', this.onDocumentKeyDown);
+    document.body.style.overflow = '';
     this.mediaHorizontal.removeEventListener('change', this.onMediaChange);
     window.removeEventListener('scroll', this.onScroll);
     if (this.cuadroScroll) {

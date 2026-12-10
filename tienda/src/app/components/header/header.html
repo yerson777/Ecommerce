@@ -1,3 +1,7 @@
+@if (menuAbierto()) {
+  <div class="nav-backdrop" (click)="cerrarMenu()" aria-hidden="true"></div>
+}
+
 <header class="header" [class.header--oculto]="oculto()">
   <div class="container header-inner">
     <a routerLink="/" class="marca" (click)="cerrarMenu()">

@@ -317,8 +317,12 @@
                   } @else {
                     <span class="prenda-sin-foto">Sin foto</span>
                   }
-                  <span class="prenda-estado" [class.prenda-estado--libre]="esDisponible(prenda)">
-                    {{ estadoTexto(prenda.estado) }}
+                  <span
+                    class="prenda-estado"
+                    [class.prenda-estado--libre]="!prenda.es_nuevo"
+                    [class.prenda-estado--nuevo]="prenda.es_nuevo"
+                  >
+                    {{ prenda.es_nuevo ? 'Nuevo ingreso' : estadoTexto(prenda.estado) }}
                   </span>
                   @if (tieneOferta(prenda)) {
                     <span class="prenda-descuento">-{{ prenda.descuento_porcentaje }}%</span>

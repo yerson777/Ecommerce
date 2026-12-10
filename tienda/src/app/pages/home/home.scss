@@ -588,20 +588,49 @@ h3 {
 }
 
 /* ================= DESTACADOS ================= */
-/* La showcase muestra siempre 4 prendas, así que se fuerzan 4 columnas
-   iguales en vez de dejar que auto-fit arme filas desiguales con un huérfan. */
+/* Carrusel horizontal único en todos los anchos; las tarjetas mantienen un
+   ancho fijo razonable para no agrandarse en tablet/escritorio. */
 .prendas {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
   gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.prendas::-webkit-scrollbar {
+  display: none;
+}
+
+.prendas-track {
+  position: relative;
+}
+
+.prendas-flechas {
+  position: absolute;
+  top: 50%;
+  left: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .prenda {
   display: flex;
   flex-direction: column;
+  flex: 0 0 260px;
+  scroll-snap-align: start;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -665,6 +694,11 @@ h3 {
 .prenda-estado--libre {
   background: var(--primary);
   color: var(--surface);
+}
+
+.prenda-estado--nuevo {
+  background: rgb(63 140 92 / 92%);
+  color: #fff;
 }
 
 .prenda-body {
@@ -938,10 +972,6 @@ h3 {
 }
 
 @media (max-width: 900px) {
-  .prendas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .hero-grid {
     grid-template-columns: 1fr;
   }
@@ -1121,6 +1151,58 @@ h3 {
 
   .cta-flotante-inner {
     padding-right: 5.5rem;
+  }
+}
+
+/* ================= HERO EN CELULAR HORIZONTAL ================= */
+/* Mismo layout que escritorio (texto a la izquierda, carrusel a la derecha),
+   ajustado a la poca altura de un teléfono girado. */
+@media (orientation: landscape) and (min-width: 601px) and (max-width: 1024px) and (max-height: 500px) {
+  .hero {
+    padding: 0.75rem 0;
+  }
+
+  .hero .hero-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  .hero-visual {
+    order: 0;
+  }
+
+  .hero-copy {
+    text-align: left;
+  }
+
+  .hero-acciones {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: var(--space-md);
+  }
+
+  .hero h1 {
+    margin-top: var(--space-sm);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .hero-bajada {
+    margin-top: var(--space-sm);
+    font-size: 0.85rem;
+  }
+
+  .hero-promesas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: var(--space-md);
+  }
+
+  .promesa-texto {
+    font-size: 0.78rem;
+  }
+
+  .hero .carrusel {
+    height: clamp(190px, calc(100dvh - 2rem), 340px);
   }
 }
 
