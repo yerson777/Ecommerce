@@ -593,6 +593,7 @@ h3 {
 .prendas {
   display: flex;
   flex-wrap: nowrap;
+  align-items: stretch;
   gap: 1.25rem;
   margin: 0;
   padding: 0;
@@ -629,6 +630,7 @@ h3 {
 .prenda {
   display: flex;
   flex-direction: column;
+  height: 100%;
   flex: 0 0 260px;
   scroll-snap-align: start;
   overflow: hidden;
@@ -716,12 +718,20 @@ h3 {
 .prenda-nombre {
   font-size: 1.05rem;
   color: var(--text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 3em;
 }
 
 .prenda-meta {
   margin: 0;
   font-size: 0.85rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .prenda-precio {
@@ -1028,25 +1038,8 @@ h3 {
   }
 
   .prendas {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    height: auto;
-    scroll-snap-type: x mandatory;
     gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
     touch-action: pan-x pan-y;
-    overscroll-behavior-x: contain;
-    overscroll-behavior-y: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .prendas::-webkit-scrollbar {
-    display: none;
   }
 
   .prenda {
@@ -1083,26 +1076,9 @@ h3 {
     padding: 0.55rem 1rem;
   }
 
-  .prendas-track {
-    position: relative;
-  }
-
-  .prendas-flechas {
-    position: absolute;
-    top: 50%;
-    left: 0.5rem;
-    right: 0.5rem;
-    display: flex;
-    justify-content: space-between;
-    transform: translateY(-50%);
-    pointer-events: none;
-    z-index: 2;
-  }
-
   .carrusel-flecha {
     width: 36px;
     height: 36px;
-    pointer-events: auto;
   }
 
   .carrusel-flecha svg {
@@ -1202,7 +1178,65 @@ h3 {
   }
 
   .hero .carrusel {
-    height: clamp(190px, calc(100dvh - 2rem), 340px);
+    height: clamp(180px, 36vw, 320px);
+  }
+}
+
+/* ================= CARRUSEL DE PRENDAS EN CELULAR HORIZONTAL ================= */
+@media (orientation: landscape) and (max-height: 600px) {
+  .prendas {
+    gap: 10px;
+  }
+
+  .prenda {
+    flex: 0 0 calc((100% - 3 * 10px) / 4);
+  }
+
+  .prenda-foto,
+  .prenda-sin-foto {
+    aspect-ratio: 4 / 4.5;
+    object-position: center top;
+  }
+
+  .prenda-body {
+    gap: 0.15rem;
+    padding: 8px;
+  }
+
+  .prenda-nombre {
+    font-size: 13px;
+  }
+
+  .prenda-meta {
+    font-size: 11px;
+  }
+
+  .prenda-precio {
+    margin: 0.1rem 0 0.4rem;
+    font-size: 14px;
+  }
+
+  .prenda-body > .btn-block {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .prenda-estado {
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .prendas-flechas .carrusel-flecha {
+    width: 32px;
+    height: 32px;
+  }
+
+  .prendas-flechas .carrusel-flecha svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
