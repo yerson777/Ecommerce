@@ -534,19 +534,23 @@
   }
 
   .detalle .galeria {
+    position: sticky;
+    top: 8px;
+    align-self: start;
+    --foto-alto: clamp(260px, 88svh, 340px);
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: 8px;
-    position: relative;
     width: 100%;
     min-width: 0;
   }
 
   .detalle .galeria .zoom-origen {
     flex: 0 0 auto;
-    width: clamp(190px, 28vw, 270px);
-    height: auto;
+    height: var(--foto-alto);
+    width: calc(var(--foto-alto) * 0.8);
+    max-width: calc(var(--foto-alto) * 0.8);
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     display: block;
@@ -571,7 +575,7 @@
     flex: 0 0 44px;
     overflow-x: hidden;
     overflow-y: auto;
-    max-height: calc(clamp(190px, 28vw, 270px) * 1.25);
+    max-height: var(--foto-alto);
   }
 
   .detalle .galeria .miniatura {

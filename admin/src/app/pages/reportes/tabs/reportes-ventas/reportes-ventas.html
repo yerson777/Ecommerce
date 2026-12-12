@@ -226,10 +226,19 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title">Últimas prendas vendidas</h2>
-      <p class="report-note">De la más reciente a la más antigua · cada prenda es única</p>
+      <div class="row-between">
+        <div>
+          <h2 class="card-title">Últimas prendas vendidas</h2>
+          <p class="report-note">De la más reciente a la más antigua · cada prenda es única</p>
+        </div>
+        @if (masVendidos().length > 10) {
+          <button type="button" class="btn btn-outline btn-sm no-print" (click)="abrirMasVendidos()">
+            Ver todas ({{ masVendidos().length }})
+          </button>
+        }
+      </div>
 
-      @if (masVendidos().length > 0) {
+      @if (masVendidosTop().length > 0) {
         <div class="report-table-wrap">
           <table class="table">
             <thead>
@@ -243,7 +252,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (item of masVendidos(); track item.producto_id) {
+              @for (item of masVendidosTop(); track item.producto_id) {
                 <tr>
                   <td data-label="Prenda">
                     <div class="product-cell">
@@ -382,4 +391,50 @@
       </div>
     </section>
   </div>
+}
+
+@if (modalMasVendidos()) {
+  <app-modal title="Últimas prendas vendidas" width="960px" (closed)="cerrarMasVendidos()">
+    <div class="report-table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Prenda</th>
+            <th>Categoría</th>
+            <th>Talla</th>
+            <th>Precio</th>
+            <th>Vendida</th>
+            <th>Monto</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of masVendidosPagina(); track item.producto_id) {
+            <tr>
+              <td data-label="Prenda">
+                <div class="product-cell">
+                  <span class="mono">{{ item.codigo }}</span>
+                  <span>{{ item.nombre }}</span>
+                </div>
+              </td>
+              <td data-label="Categoría">{{ item.categoria }}</td>
+              <td data-label="Talla">{{ item.talla }}</td>
+              <td data-label="Precio">{{ moneda(item.precio) }}</td>
+              <td data-label="Vendida">{{ formatearFecha(item.ultima_venta ?? null) }}</td>
+              <td data-label="Monto"><strong>{{ moneda(item.monto_total) }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion-modal">
+      <app-paginator
+        [page]="paginaMasVendidos()"
+        [lastPage]="paginasMasVendidos()"
+        [total]="masVendidos().length"
+        [perPage]="porPaginaMasVendidos"
+        (pageChange)="irPaginaMasVendidos($event)"
+      />
+    </div>
+  </app-modal>
 }

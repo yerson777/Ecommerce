@@ -49,7 +49,7 @@ export class ReportesService {
     return this.http.get<ApiResponse<VentasPorPeriodoResultado>>(`${this.baseUrl}/v1/admin/reportes/ventas-periodo`, { params: this.params(filtros) });
   }
 
-  productosMasVendidos(filtros: ReporteFiltros = {}): Observable<ApiResponse<ProductoMasVendido[]>> {
+  productosMasVendidos(filtros: ReporteFiltros & { limite?: number } = {}): Observable<ApiResponse<ProductoMasVendido[]>> {
     return this.http.get<ApiResponse<ProductoMasVendido[]>>(`${this.baseUrl}/v1/admin/reportes/productos-mas-vendidos`, { params: this.params(filtros) });
   }
 

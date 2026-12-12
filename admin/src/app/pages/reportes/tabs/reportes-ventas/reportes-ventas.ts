@@ -1,4 +1,4 @@
-import { effect, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { effect, Component, DestroyRef, inject, input, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, filter, finalize } from 'rxjs';
 import { formatearFecha as formatearFechaCompartida, formatearMoneda } from '../../../../core/utils/formato';
@@ -24,9 +24,11 @@ import { ChartBarsComponent } from '../../../../shared/components/chart-bars/cha
 import { ChartDonutComponent } from '../../../../shared/components/chart-donut/chart-donut';
 import { ChartDato } from '../../../../shared/components/chart.models';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner';
+import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { PaginatorComponent } from '../../../../shared/components/paginator/paginator';
 
 @Component({
-  imports: [BadgeComponent, ChartBarsComponent, ChartDonutComponent, EmptyStateComponent, IconComponent, SpinnerComponent],
+  imports: [BadgeComponent, ChartBarsComponent, ChartDonutComponent, EmptyStateComponent, IconComponent, SpinnerComponent, ModalComponent, PaginatorComponent],
   selector: 'app-reportes-ventas',
   standalone: true,
   styleUrl: './reportes-ventas.scss',
@@ -49,7 +51,19 @@ export class ReportesVentasComponent {
   readonly comparacion = signal<ComparacionPeriodo | null>(null);
   readonly gananciaOrigen = signal<GananciaPorOrigen | null>(null);
   readonly cargando = signal(true);
+  readonly modalMasVendidos = signal(false);
+  readonly paginaMasVendidos = signal(1);
+  readonly porPaginaMasVendidos = 10;
   readonly formatearFecha = formatearFechaCompartida;
+
+  readonly masVendidosTop = computed(() => this.masVendidos().slice(0, 10));
+  readonly paginasMasVendidos = computed(() =>
+    Math.max(1, Math.ceil(this.masVendidos().length / this.porPaginaMasVendidos)),
+  );
+  readonly masVendidosPagina = computed(() => {
+    const inicio = (this.paginaMasVendidos() - 1) * this.porPaginaMasVendidos;
+    return this.masVendidos().slice(inicio, inicio + this.porPaginaMasVendidos);
+  });
   error: string | null = null;
   private cargaId = 0;
 
@@ -120,7 +134,7 @@ export class ReportesVentasComponent {
       error: (err) => fallo(err, 'No se pudieron cargar las ventas por período.'),
     });
 
-    this.reportesService.productosMasVendidos(f).pipe(finalize(finalizar)).subscribe({
+    this.reportesService.productosMasVendidos({ ...f, limite: 100 }).pipe(finalize(finalizar)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.masVendidos.set(res.data);
@@ -280,6 +294,19 @@ export class ReportesVentasComponent {
       return 'info';
     }
     return valor > 0 ? 'success' : 'danger';
+  }
+
+  abrirMasVendidos(): void {
+    this.paginaMasVendidos.set(1);
+    this.modalMasVendidos.set(true);
+  }
+
+  cerrarMasVendidos(): void {
+    this.modalMasVendidos.set(false);
+  }
+
+  irPaginaMasVendidos(pagina: number): void {
+    this.paginaMasVendidos.set(pagina);
   }
 
   exportar(): void {
