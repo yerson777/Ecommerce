@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -11,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { animate, scroll, stagger } from 'motion';
+import { animate, stagger } from 'motion';
 import { debounceTime, filter } from 'rxjs';
 import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
@@ -162,11 +163,17 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly destacados = signal<ProductoPublico[]>([]);
   readonly estadoDestacados = signal<'cargando' | 'listo' | 'error'>('cargando');
+  readonly ctaVisible = signal(false);
 
   @ViewChild('prendasList') private readonly prendasList!: ElementRef<HTMLElement>;
 
   private stopScroll?: VoidFunction;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly ngZone = inject(NgZone);
+  private readonly ctaUmbral = 8;
+  private readonly ctaTope = 80;
+  private ctaUltimoY = 0;
+  private ctaRaf = 0;
 
   constructor(
     private readonly catalogo: CatalogoService,
@@ -255,24 +262,44 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private activarCtaFlotante(): void {
-    const hero = this.host.nativeElement.querySelector<HTMLElement>('[data-hero-zona]');
-    const barra = this.host.nativeElement.querySelector<HTMLElement>('[data-cta-flotante]');
-    if (!hero || !barra) {
+    if (typeof window === 'undefined') {
       return;
     }
+    this.ctaUltimoY = window.scrollY;
+    this.ctaVisible.set(false);
 
-    let visible = false;
-    this.stopScroll = scroll(
-      (progress) => {
-        const debeVerse = progress > 0.5;
-        if (debeVerse === visible) {
-          return;
-        }
-        visible = debeVerse;
-        barra.classList.toggle('cta-flotante--visible', debeVerse);
-      },
-      { target: hero, axis: 'y', offset: ['start start', 'end start'] },
-    );
+    const alScrollear = (): void => {
+      if (this.ctaRaf) {
+        return;
+      }
+      this.ctaRaf = requestAnimationFrame(() => {
+        this.ctaRaf = 0;
+        this.evaluarCta();
+      });
+    };
+
+    window.addEventListener('scroll', alScrollear, { passive: true });
+    this.stopScroll = () => {
+      window.removeEventListener('scroll', alScrollear);
+      if (this.ctaRaf) {
+        cancelAnimationFrame(this.ctaRaf);
+        this.ctaRaf = 0;
+      }
+    };
+  }
+
+  private evaluarCta(): void {
+    const y = window.scrollY;
+    const delta = y - this.ctaUltimoY;
+    if (Math.abs(delta) < this.ctaUmbral) {
+      return;
+    }
+    this.ctaUltimoY = y;
+
+    const nuevo = y < this.ctaTope ? false : delta < 0;
+    if (nuevo !== this.ctaVisible()) {
+      this.ngZone.run(() => this.ctaVisible.set(nuevo));
+    }
   }
 
   /* ---------- Navegación ---------- */

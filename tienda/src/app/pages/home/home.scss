@@ -918,7 +918,7 @@ h3 {
   background: var(--tinta);
   color: var(--sobre-tinta);
   box-shadow: 0 -10px 30px rgb(0 0 0 / 22%);
-  transform: translateY(110%);
+  transform: translateY(100%);
   transition: transform 250ms ease;
 }
 
@@ -1237,6 +1237,25 @@ h3 {
   .prendas-flechas .carrusel-flecha svg {
     width: 16px;
     height: 16px;
+  }
+}
+
+/* ================= CTA FLOTANTE EN CELULAR HORIZONTAL ================= */
+@media (orientation: landscape) and (max-height: 600px) {
+  .cta-flotante-inner {
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    padding-right: 4.5rem;
+  }
+
+  .cta-flotante-texto {
+    font-size: 12px;
+  }
+
+  .cta-flotante .btn {
+    height: 30px;
+    padding: 0 0.7rem;
+    font-size: 12px;
   }
 }
 

@@ -515,7 +515,7 @@
   </section>
 
   <!-- ================= CTA FLOTANTE ================= -->
-  <div class="cta-flotante" data-cta-flotante>
+  <div class="cta-flotante" data-cta-flotante [class.cta-flotante--visible]="ctaVisible()">
     <div class="wrap cta-flotante-inner">
       <p class="cta-flotante-texto">Cada prenda es una sola unidad</p>
       <a routerLink="/catalogo" class="btn btn-primary btn-sm">Ver catálogo</a>

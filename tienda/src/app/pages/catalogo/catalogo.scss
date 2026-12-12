@@ -395,3 +395,51 @@
     min-height: 2.5em;
   }
 }
+
+/* ================= CATÁLOGO EN CELULAR HORIZONTAL ================= */
+@media (orientation: landscape) and (max-height: 600px) {
+  .catalogo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .catalogo-grid .producto-foto {
+    aspect-ratio: 4 / 4.5;
+    object-position: center top;
+  }
+
+  .catalogo-grid .producto-body {
+    padding: 8px;
+    gap: 0.15rem;
+  }
+
+  .catalogo-grid .producto-nombre {
+    font-size: 13px;
+  }
+
+  .catalogo-grid .producto-meta {
+    font-size: 11px;
+  }
+
+  .catalogo-grid .producto-precio {
+    font-size: 14px;
+    margin: 0.1rem 0 0.4rem;
+  }
+
+  .catalogo-grid .producto-body .btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .catalogo-grid .badge {
+    font-size: 10px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 900px) {
+  .catalogo-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
