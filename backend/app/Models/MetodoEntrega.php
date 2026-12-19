@@ -14,9 +14,11 @@ class MetodoEntrega extends Model
 
     protected $fillable = [
         'nombre',
+        'descripcion',
         'modalidad',
         'costo',
         'activo',
+        'archivado',
         'orden',
     ];
 
@@ -25,6 +27,7 @@ class MetodoEntrega extends Model
         return [
             'costo' => 'decimal:2',
             'activo' => 'boolean',
+            'archivado' => 'boolean',
             'orden' => 'integer',
         ];
     }

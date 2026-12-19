@@ -430,9 +430,15 @@
             <div class="config-row">
               <div>
                 <div class="config-name">{{ metodo.nombre }}</div>
+                @if (metodo.descripcion) {
+                  <div class="muted small">{{ metodo.descripcion }}</div>
+                }
                 <div class="muted small">{{ metodo.activo ? 'Visible en la tienda' : 'Oculto en la tienda' }}</div>
               </div>
               <div class="config-actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditarEntrega(metodo)">
+                  Editar
+                </button>
                 <div class="costo-edit">
                   <label class="muted small">Costo</label>
                   <input class="input costo-input" type="number" min="0" step="0.01" [(ngModel)]="metodo.costo" />
@@ -490,3 +496,84 @@
     </section>
   </div>
 </div>
+
+@if (modalEntregaAbierto()) {
+  <app-modal
+    [title]="entregaEditando() ? 'Editar método de entrega' : 'Agregar método de entrega'"
+    width="520px"
+    (closed)="cerrarModalEntrega()"
+  >
+    <div class="field">
+      <label for="entrega-nombre">Nombre *</label>
+      <input
+        id="entrega-nombre"
+        class="input"
+        type="text"
+        maxlength="150"
+        autocomplete="off"
+        [(ngModel)]="entregaForm.nombre"
+      />
+    </div>
+
+    <div class="field">
+      <label for="entrega-descripcion">Descripción</label>
+      <input
+        id="entrega-descripcion"
+        class="input"
+        type="text"
+        maxlength="255"
+        autocomplete="off"
+        [(ngModel)]="entregaForm.descripcion"
+      />
+    </div>
+
+    <div class="field">
+      <label for="entrega-costo">Costo *</label>
+      <input
+        id="entrega-costo"
+        class="input"
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="entregaForm.costo"
+      />
+    </div>
+
+    <div class="field">
+      <label for="entrega-orden">Orden</label>
+      <input
+        id="entrega-orden"
+        class="input"
+        type="number"
+        min="0"
+        max="255"
+        step="1"
+        [(ngModel)]="entregaForm.orden"
+      />
+    </div>
+
+    <div class="field">
+      <label>Visible en la tienda</label>
+      <label class="switch">
+        <input type="checkbox" [(ngModel)]="entregaForm.activo" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    @if (entregaError(); as errorEntrega) {
+      <p class="field-error">{{ errorEntrega }}</p>
+    }
+
+    <div class="actions end" modal-footer>
+      <button type="button" class="btn btn-ghost" (click)="cerrarModalEntrega()">Cancelar</button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="guardandoEntrega()"
+        (click)="guardarEntrega()"
+      >
+        {{ guardandoEntrega() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </app-modal>
+}

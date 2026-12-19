@@ -36,7 +36,7 @@ export class ConfiguracionService extends ApiService {
 
   actualizarMetodoEntrega(
     id: number,
-    datos: { activo?: boolean; costo?: number },
+    datos: { activo?: boolean; costo?: number; nombre?: string; descripcion?: string | null; orden?: number },
   ): Observable<ApiResponse<MetodoEntregaConfig>> {
     return this.put<ApiResponse<MetodoEntregaConfig>>(`/v1/admin/config/metodos-entrega/${id}`, datos);
   }

@@ -103,12 +103,15 @@ class ConfiguracionController extends Controller
     public function metodosEntrega()
     {
         $metodos = MetodoEntrega::query()
+            ->where('archivado', false)
             ->orderBy('orden')
             ->orderBy('nombre')
             ->get()
             ->map(fn (MetodoEntrega $metodo) => [
                 'id' => $metodo->id,
                 'nombre' => $metodo->nombre,
+                'descripcion' => $metodo->descripcion,
+                'modalidad' => $metodo->modalidad ?: 'paqueteria',
                 'costo' => number_format((float) $metodo->costo, 2, '.', ''),
                 'activo' => $metodo->activo,
                 'orden' => $metodo->orden,
@@ -121,20 +124,44 @@ class ConfiguracionController extends Controller
     public function actualizarMetodoEntrega(Request $request, int $id)
     {
         $datos = $request->validate([
+            'nombre' => ['sometimes', 'required', 'string', 'max:150', Rule::unique('metodos_entrega', 'nombre')->ignore($id)],
+            'descripcion' => ['sometimes', 'nullable', 'string', 'max:255'],
             'activo' => ['sometimes', 'boolean'],
             'costo' => ['sometimes', 'numeric', 'min:0', 'max:999999'],
+            'orden' => ['sometimes', 'integer', 'min:0', 'max:255'],
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.unique' => 'Ya existe un método de entrega con ese nombre.',
+            'costo.min' => 'El costo no puede ser negativo.',
         ]);
 
         $metodo = MetodoEntrega::findOrFail($id);
 
-        $metodo->update([
-            'activo' => array_key_exists('activo', $datos) ? (bool) $datos['activo'] : $metodo->activo,
-            'costo' => array_key_exists('costo', $datos) ? $datos['costo'] : $metodo->costo,
-        ]);
+        $cambios = [];
+        if (array_key_exists('nombre', $datos)) {
+            $cambios['nombre'] = $datos['nombre'];
+        }
+        if (array_key_exists('descripcion', $datos)) {
+            $cambios['descripcion'] = $datos['descripcion'];
+        }
+        if (array_key_exists('activo', $datos)) {
+            $cambios['activo'] = (bool) $datos['activo'];
+        }
+        if (array_key_exists('costo', $datos)) {
+            $cambios['costo'] = $datos['costo'];
+        }
+        if (array_key_exists('orden', $datos)) {
+            $cambios['orden'] = (int) $datos['orden'];
+        }
+        if ($cambios !== []) {
+            $metodo->update($cambios);
+        }
 
         return Api::success([
             'id' => $metodo->id,
             'nombre' => $metodo->nombre,
+            'descripcion' => $metodo->descripcion,
+            'modalidad' => $metodo->modalidad ?: 'paqueteria',
             'costo' => number_format((float) $metodo->costo, 2, '.', ''),
             'activo' => $metodo->activo,
             'orden' => $metodo->orden,

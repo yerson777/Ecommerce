@@ -13,6 +13,7 @@ import { ConfiguracionService } from '../../core/services/configuracion.service'
 import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
+import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
 
@@ -20,7 +21,7 @@ const TIPOS_LOGO = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 @Component({
-  imports: [FormsModule, BadgeComponent, NotificationCenterComponent, SpinnerComponent],
+  imports: [FormsModule, BadgeComponent, ModalComponent, NotificationCenterComponent, SpinnerComponent],
   selector: 'app-configuracion',
   standalone: true,
   styleUrl: './configuracion.scss',
@@ -39,6 +40,11 @@ export class ConfiguracionComponent implements OnDestroy {
   readonly cargando = signal(true);
   readonly accionandoId = signal<number | null>(null);
   readonly guardandoCosto = signal<number | null>(null);
+  readonly modalEntregaAbierto = signal(false);
+  readonly entregaEditando = signal<MetodoEntregaConfig | null>(null);
+  readonly guardandoEntrega = signal(false);
+  readonly entregaError = signal<string | null>(null);
+  entregaForm = { nombre: '', descripcion: '', costo: 0, activo: false, orden: 0 };
   readonly guardandoPagoId = signal<number | null>(null);
   readonly qrArchivos = signal<Record<number, File>>({});
   readonly qrPreviews = signal<Record<number, string>>({});
@@ -327,6 +333,78 @@ export class ConfiguracionComponent implements OnDestroy {
         this.toast.error(err.message ?? 'No se pudo actualizar el costo.');
       },
     });
+  }
+
+  abrirEditarEntrega(metodo: MetodoEntregaConfig): void {
+    this.entregaEditando.set(metodo);
+    this.entregaError.set(null);
+    this.entregaForm = {
+      nombre: metodo.nombre,
+      descripcion: metodo.descripcion ?? '',
+      costo: Number(metodo.costo),
+      activo: metodo.activo,
+      orden: metodo.orden,
+    };
+    this.modalEntregaAbierto.set(true);
+  }
+
+  cerrarModalEntrega(): void {
+    this.modalEntregaAbierto.set(false);
+    this.entregaEditando.set(null);
+    this.entregaError.set(null);
+  }
+
+  guardarEntrega(): void {
+    const nombre = this.entregaForm.nombre.trim();
+    const costo = Number(this.entregaForm.costo);
+    const orden = Number(this.entregaForm.orden);
+
+    if (!nombre) {
+      this.entregaError.set('El nombre es obligatorio.');
+      return;
+    }
+    if (!Number.isFinite(costo) || costo < 0) {
+      this.entregaError.set('El costo debe ser un número mayor o igual a 0.');
+      return;
+    }
+    if (!Number.isInteger(orden) || orden < 0 || orden > 255) {
+      this.entregaError.set('El orden debe ser un número entero entre 0 y 255.');
+      return;
+    }
+
+    const editando = this.entregaEditando();
+    if (!editando) {
+      return;
+    }
+
+    this.guardandoEntrega.set(true);
+    this.entregaError.set(null);
+
+    this.service
+      .actualizarMetodoEntrega(editando.id, {
+        nombre,
+        descripcion: this.entregaForm.descripcion.trim() || null,
+        costo,
+        activo: this.entregaForm.activo,
+        orden,
+      })
+      .subscribe({
+        next: (res) => {
+          this.guardandoEntrega.set(false);
+          if (res.success && res.data) {
+            const actualizado = res.data;
+            this.metodosEntrega.update((items) =>
+              items.map((metodo) => (metodo.id === editando.id ? actualizado : metodo)),
+            );
+            this.toast.success('Método de entrega actualizado.');
+            this.cerrarModalEntrega();
+          }
+        },
+        error: (err) => {
+          this.guardandoEntrega.set(false);
+          this.entregaError.set(err.message ?? 'No se pudo actualizar el método de entrega.');
+        },
+      });
   }
 
   onLogoSeleccionado(evento: Event): void {

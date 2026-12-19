@@ -18,6 +18,8 @@ export interface MetodoPagoConfig {
 export interface MetodoEntregaConfig {
   id: number;
   nombre: string;
+  descripcion: string | null;
+  modalidad: string;
   costo: string;
   activo: boolean;
   orden: number;
