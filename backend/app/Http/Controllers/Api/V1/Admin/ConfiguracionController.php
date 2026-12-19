@@ -208,6 +208,34 @@ class ConfiguracionController extends Controller
         ], 'Método de entrega creado.');
     }
 
+    public function eliminarMetodoEntrega(int $id)
+    {
+        $metodo = MetodoEntrega::findOrFail($id);
+
+        if (($metodo->modalidad ?: 'paqueteria') === 'recojo') {
+            return Api::error('Este método de entrega es especial (retiro) y no se puede eliminar.', 422);
+        }
+
+        if ($metodo->pedidos()->exists()) {
+            $metodo->update([
+                'activo' => false,
+                'archivado' => true,
+            ]);
+
+            return Api::success([
+                'id' => $metodo->id,
+                'archivado' => true,
+            ], 'El método tiene pedidos asociados: se archivó y ya no se muestra en la tienda ni en los listados.');
+        }
+
+        $metodo->delete();
+
+        return Api::success([
+            'id' => $id,
+            'archivado' => false,
+        ], 'Método de entrega eliminado.');
+    }
+
     public function tienda()
     {
         return Api::success($this->tienda->datos(), 'Datos de la tienda.');

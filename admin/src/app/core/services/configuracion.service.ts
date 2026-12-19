@@ -51,6 +51,12 @@ export class ConfiguracionService extends ApiService {
     return this.post<ApiResponse<MetodoEntregaConfig>>('/v1/admin/config/metodos-entrega', datos);
   }
 
+  eliminarMetodoEntrega(id: number): Observable<ApiResponse<{ id: number; archivado: boolean }>> {
+    return this.delete<ApiResponse<{ id: number; archivado: boolean }>>(
+      `/v1/admin/config/metodos-entrega/${id}`,
+    );
+  }
+
   datosTienda(): Observable<ApiResponse<ConfiguracionTienda>> {
     return this.get<ApiResponse<ConfiguracionTienda>>('/v1/admin/config/tienda');
   }

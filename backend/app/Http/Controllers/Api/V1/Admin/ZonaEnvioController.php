@@ -55,6 +55,7 @@ class ZonaEnvioController extends Controller
     public function modalidades()
     {
         $metodos = MetodoEntrega::query()
+            ->where('archivado', false)
             ->orderBy('orden')
             ->orderBy('nombre')
             ->get()

@@ -13,6 +13,7 @@ import { ConfiguracionService } from '../../core/services/configuracion.service'
 import { CambioEvento, CambiosService } from '../../core/services/cambios.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BadgeComponent } from '../../shared/components/badge/badge';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { ModalComponent } from '../../shared/components/modal/modal';
 import { NotificationCenterComponent } from '../../shared/components/notification-center/notification-center';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner';
@@ -21,7 +22,14 @@ const TIPOS_LOGO = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 @Component({
-  imports: [FormsModule, BadgeComponent, ModalComponent, NotificationCenterComponent, SpinnerComponent],
+  imports: [
+    FormsModule,
+    BadgeComponent,
+    ConfirmDialogComponent,
+    ModalComponent,
+    NotificationCenterComponent,
+    SpinnerComponent,
+  ],
   selector: 'app-configuracion',
   standalone: true,
   styleUrl: './configuracion.scss',
@@ -44,6 +52,8 @@ export class ConfiguracionComponent implements OnDestroy {
   readonly entregaEditando = signal<MetodoEntregaConfig | null>(null);
   readonly guardandoEntrega = signal(false);
   readonly entregaError = signal<string | null>(null);
+  readonly entregaAEliminar = signal<MetodoEntregaConfig | null>(null);
+  readonly eliminandoEntrega = signal(false);
   entregaForm = { nombre: '', descripcion: '', costo: 0, activo: false, orden: 0 };
   readonly guardandoPagoId = signal<number | null>(null);
   readonly qrArchivos = signal<Record<number, File>>({});
@@ -451,6 +461,49 @@ export class ConfiguracionComponent implements OnDestroy {
           this.entregaError.set(err.message ?? 'No se pudo actualizar el método de entrega.');
         },
       });
+  }
+
+  esMetodoEspecial(metodo: MetodoEntregaConfig): boolean {
+    return metodo.modalidad === 'recojo';
+  }
+
+  pedirEliminarEntrega(metodo: MetodoEntregaConfig): void {
+    if (this.esMetodoEspecial(metodo)) {
+      return;
+    }
+    this.entregaAEliminar.set(metodo);
+  }
+
+  cancelarEliminarEntrega(): void {
+    this.entregaAEliminar.set(null);
+  }
+
+  confirmarEliminarEntrega(): void {
+    const metodo = this.entregaAEliminar();
+    if (!metodo || this.eliminandoEntrega()) {
+      return;
+    }
+    this.eliminandoEntrega.set(true);
+    this.service.eliminarMetodoEntrega(metodo.id).subscribe({
+      next: (res) => {
+        this.eliminandoEntrega.set(false);
+        if (res.success && res.data) {
+          const archivado = res.data.archivado;
+          this.metodosEntrega.update((items) => items.filter((item) => item.id !== metodo.id));
+          this.toast.success(
+            archivado
+              ? 'El método tiene pedidos: se archivó y ya no se muestra en listados ni en la tienda.'
+              : 'Método de entrega eliminado.',
+          );
+        }
+        this.entregaAEliminar.set(null);
+      },
+      error: (err) => {
+        this.eliminandoEntrega.set(false);
+        this.toast.error(err.message ?? 'No se pudo eliminar el método de entrega.');
+        this.entregaAEliminar.set(null);
+      },
+    });
   }
 
   onLogoSeleccionado(evento: Event): void {

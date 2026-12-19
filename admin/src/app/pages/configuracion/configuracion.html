@@ -442,6 +442,19 @@
                 <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditarEntrega(metodo)">
                   Editar
                 </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  [disabled]="esMetodoEspecial(metodo)"
+                  [title]="
+                    esMetodoEspecial(metodo)
+                      ? 'Método especial (retiro): no se puede eliminar'
+                      : 'Eliminar método'
+                  "
+                  (click)="pedirEliminarEntrega(metodo)"
+                >
+                  Eliminar
+                </button>
                 <div class="costo-edit">
                   <label class="muted small">Costo</label>
                   <input class="input costo-input" type="number" min="0" step="0.01" [(ngModel)]="metodo.costo" />
@@ -579,4 +592,18 @@
       </button>
     </div>
   </app-modal>
+}
+
+@if (entregaAEliminar(); as metodoEliminar) {
+  <app-confirm-dialog
+    title="Eliminar método de entrega"
+    [message]="
+      '¿Eliminar el método ' +
+      metodoEliminar.nombre +
+      '? Si tiene pedidos asociados se archivará y dejará de mostrarse en listados y en la tienda.'
+    "
+    confirmLabel="Eliminar"
+    (confirm)="confirmarEliminarEntrega()"
+    (cancel)="cancelarEliminarEntrega()"
+  />
 }

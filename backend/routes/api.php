@@ -341,6 +341,7 @@ Route::group(['prefix' => 'v1'], function () {
             Route::get('/config/metodos-entrega', [ConfiguracionController::class, 'metodosEntrega'])->name('config.metodos-entrega');
             Route::post('/config/metodos-entrega', [ConfiguracionController::class, 'agregarMetodoEntrega'])->name('config.metodos-entrega.store');
             Route::put('/config/metodos-entrega/{id}', [ConfiguracionController::class, 'actualizarMetodoEntrega'])->name('config.metodos-entrega.update');
+            Route::delete('/config/metodos-entrega/{id}', [ConfiguracionController::class, 'eliminarMetodoEntrega'])->name('config.metodos-entrega.destroy');
 
             Route::get('/config/tienda', [ConfiguracionController::class, 'tienda'])->name('config.tienda');
             Route::post('/config/tienda', [ConfiguracionController::class, 'actualizarTienda'])->name('config.tienda.update');
