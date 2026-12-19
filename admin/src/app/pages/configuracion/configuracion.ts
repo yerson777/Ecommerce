@@ -335,6 +335,23 @@ export class ConfiguracionComponent implements OnDestroy {
     });
   }
 
+  abrirAgregarEntrega(): void {
+    const siguienteOrden = Math.min(
+      255,
+      this.metodosEntrega().reduce((maximo, metodo) => Math.max(maximo, metodo.orden), -1) + 1,
+    );
+    this.entregaEditando.set(null);
+    this.entregaError.set(null);
+    this.entregaForm = {
+      nombre: '',
+      descripcion: '',
+      costo: 0,
+      activo: false,
+      orden: siguienteOrden,
+    };
+    this.modalEntregaAbierto.set(true);
+  }
+
   abrirEditarEntrega(metodo: MetodoEntregaConfig): void {
     this.entregaEditando.set(metodo);
     this.entregaError.set(null);
@@ -373,12 +390,39 @@ export class ConfiguracionComponent implements OnDestroy {
     }
 
     const editando = this.entregaEditando();
-    if (!editando) {
-      return;
-    }
-
     this.guardandoEntrega.set(true);
     this.entregaError.set(null);
+
+    if (!editando) {
+      this.service
+        .crearMetodoEntrega({
+          nombre,
+          descripcion: this.entregaForm.descripcion.trim() || null,
+          costo,
+          activo: this.entregaForm.activo,
+          orden,
+        })
+        .subscribe({
+          next: (res) => {
+            this.guardandoEntrega.set(false);
+            if (res.success && res.data) {
+              const creado = res.data;
+              this.metodosEntrega.update((items) =>
+                [...items, creado].sort(
+                  (a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre),
+                ),
+              );
+              this.toast.success('Método de entrega agregado.');
+              this.cerrarModalEntrega();
+            }
+          },
+          error: (err) => {
+            this.guardandoEntrega.set(false);
+            this.entregaError.set(err.message ?? 'No se pudo agregar el método de entrega.');
+          },
+        });
+      return;
+    }
 
     this.service
       .actualizarMetodoEntrega(editando.id, {
@@ -394,7 +438,9 @@ export class ConfiguracionComponent implements OnDestroy {
           if (res.success && res.data) {
             const actualizado = res.data;
             this.metodosEntrega.update((items) =>
-              items.map((metodo) => (metodo.id === editando.id ? actualizado : metodo)),
+              items
+                .map((metodo) => (metodo.id === editando.id ? actualizado : metodo))
+                .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre)),
             );
             this.toast.success('Método de entrega actualizado.');
             this.cerrarModalEntrega();

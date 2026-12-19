@@ -420,6 +420,9 @@
           <h2 class="card-title">Métodos de entrega</h2>
           <p class="report-note">Costo de envío y visibilidad en la tienda.</p>
         </div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="abrirAgregarEntrega()">
+          Agregar método
+        </button>
       </header>
 
       @if (metodosEntrega().length === 0) {

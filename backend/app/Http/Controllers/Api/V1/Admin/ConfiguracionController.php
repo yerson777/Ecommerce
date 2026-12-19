@@ -168,6 +168,46 @@ class ConfiguracionController extends Controller
         ], 'Método de entrega actualizado.');
     }
 
+    public function agregarMetodoEntrega(Request $request)
+    {
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:150', Rule::unique('metodos_entrega', 'nombre')],
+            'descripcion' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'costo' => ['required', 'numeric', 'min:0', 'max:999999'],
+            'activo' => ['sometimes', 'boolean'],
+            'orden' => ['sometimes', 'integer', 'min:0', 'max:255'],
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.unique' => 'Ya existe un método de entrega con ese nombre.',
+            'costo.required' => 'El costo es obligatorio.',
+            'costo.min' => 'El costo no puede ser negativo.',
+        ]);
+
+        $orden = array_key_exists('orden', $datos)
+            ? (int) $datos['orden']
+            : ((int) MetodoEntrega::max('orden')) + 1;
+
+        $metodo = MetodoEntrega::create([
+            'nombre' => $datos['nombre'],
+            'descripcion' => $datos['descripcion'] ?? null,
+            'modalidad' => 'paqueteria',
+            'costo' => $datos['costo'],
+            'activo' => array_key_exists('activo', $datos) ? (bool) $datos['activo'] : false,
+            'archivado' => false,
+            'orden' => $orden,
+        ]);
+
+        return Api::created([
+            'id' => $metodo->id,
+            'nombre' => $metodo->nombre,
+            'descripcion' => $metodo->descripcion,
+            'modalidad' => $metodo->modalidad ?: 'paqueteria',
+            'costo' => number_format((float) $metodo->costo, 2, '.', ''),
+            'activo' => $metodo->activo,
+            'orden' => $metodo->orden,
+        ], 'Método de entrega creado.');
+    }
+
     public function tienda()
     {
         return Api::success($this->tienda->datos(), 'Datos de la tienda.');

@@ -339,6 +339,7 @@ Route::group(['prefix' => 'v1'], function () {
             Route::put('/config/metodos-pago/{id}', [ConfiguracionController::class, 'actualizarMetodoPago'])->name('config.metodos-pago.update');
             Route::post('/config/metodos-pago/{id}', [ConfiguracionController::class, 'guardarMetodoPago'])->name('config.metodos-pago.guardar');
             Route::get('/config/metodos-entrega', [ConfiguracionController::class, 'metodosEntrega'])->name('config.metodos-entrega');
+            Route::post('/config/metodos-entrega', [ConfiguracionController::class, 'agregarMetodoEntrega'])->name('config.metodos-entrega.store');
             Route::put('/config/metodos-entrega/{id}', [ConfiguracionController::class, 'actualizarMetodoEntrega'])->name('config.metodos-entrega.update');
 
             Route::get('/config/tienda', [ConfiguracionController::class, 'tienda'])->name('config.tienda');

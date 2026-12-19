@@ -41,6 +41,16 @@ export class ConfiguracionService extends ApiService {
     return this.put<ApiResponse<MetodoEntregaConfig>>(`/v1/admin/config/metodos-entrega/${id}`, datos);
   }
 
+  crearMetodoEntrega(datos: {
+    nombre: string;
+    descripcion?: string | null;
+    costo: number;
+    activo?: boolean;
+    orden?: number;
+  }): Observable<ApiResponse<MetodoEntregaConfig>> {
+    return this.post<ApiResponse<MetodoEntregaConfig>>('/v1/admin/config/metodos-entrega', datos);
+  }
+
   datosTienda(): Observable<ApiResponse<ConfiguracionTienda>> {
     return this.get<ApiResponse<ConfiguracionTienda>>('/v1/admin/config/tienda');
   }
