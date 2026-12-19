@@ -932,7 +932,7 @@ h3 {
   justify-content: space-between;
   gap: var(--space-md);
   padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding-bottom: calc(0.7rem + env(safe-area-inset-bottom));
   /* Deja libre el boton flotante de WhatsApp que vive en app.html. */
   padding-right: 6.5rem;
 }
