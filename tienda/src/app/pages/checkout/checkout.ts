@@ -105,6 +105,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         void video.play().catch(() => undefined);
       }
     });
+
+    // Bloquea el scroll de la página mientras el overlay de cámara está abierto.
+    effect(() => {
+      document.body.style.overflow = this.camaraAbierta() ? 'hidden' : '';
+    });
   }
 
   ngOnInit(): void {
@@ -431,6 +436,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.streamCamara()?.getTracks().forEach((pista) => pista.stop());
+    document.body.style.overflow = '';
     const previa = this.comprobantePreview();
     if (previa) {
       URL.revokeObjectURL(previa);
